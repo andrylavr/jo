@@ -1,0 +1,83 @@
+package lang3.static_initializers;
+
+class StaticInitializerShowcase {
+    static []string events;
+
+    class Base {
+        static {
+            StaticInitializerShowcase.record("base", 0);
+        }
+    }
+
+    class Child extends Base {
+        public static int first = StaticInitializerShowcase.record("first", 1);
+
+        static {
+            local := 2;
+            StaticInitializerShowcase.record("block-one", local);
+        }
+
+        public static int second = StaticInitializerShowcase.record("second", 3);
+        public const int answer = 42;
+
+        static {
+            // Each block has its own local scope.
+            local := 42;
+            StaticInitializerShowcase.record("block-two", local);
+        }
+    }
+
+    class Box<T> {
+        public static int initialized;
+
+        static {
+            // Each specialization has its own static state.
+            T zero;
+            initialized += 1;
+        }
+    }
+
+    class Broken {
+        public static int value;
+
+        static {
+            println("broken init");
+            throw new Error("initialization failed");
+        }
+    }
+
+    static int record(string name, int value) {
+        events = append(events, name);
+        return value;
+    }
+
+    public static demo() {
+        println("=== Static declaration order ===");
+        new Child();
+        new Child();
+        println(events);
+        println(Child.first, Child.second, Child.answer);
+
+        println("=== Generic static state ===");
+        new Box<int>();
+        new Box<string>();
+        new Box<int>();
+        println(Box<int>.initialized, Box<string>.initialized);
+
+        println("=== Failed initialization is not retried ===");
+        Error first;
+        for attempt : 1..2 {
+            try {
+                println(Broken.value);
+            } catch Error error {
+                if attempt == 1 {
+                    first = error;
+                }
+                println(error.message, error == first);
+            }
+        }
+
+        // The block has no this, forbids return, and keeps its local variables in scope only within the block.
+        // An ordinary init() method has no special behavior.
+    }
+}

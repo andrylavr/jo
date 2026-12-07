@@ -1,0 +1,27 @@
+package lang3.classes.model;
+
+class Player {
+    string name;
+    int id;
+    int health = 100;
+
+    Player(int id, string name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    damage(int value) {
+        this.health -= value;
+        if this.health < 0 {
+            this.health = 0;
+        }
+    }
+
+    bool alive() {
+        return this.health > 0;
+    }
+
+    string describe() {
+        return this.name + "#" + this.id + " hp=" + this.health;
+    }
+}

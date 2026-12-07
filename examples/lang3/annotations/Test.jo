@@ -1,0 +1,4 @@
+package lang3.annotations;
+
+class Test extends Annotation {
+}

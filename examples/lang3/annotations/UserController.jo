@@ -1,0 +1,24 @@
+package lang3.annotations;
+
+class UserController {
+    @Route {
+        path: "/users/:id",
+    }
+    static UserDto getUser(int id) {
+        return new UserDto(id, "Mira");
+    }
+
+    @Route {
+        method: "POST",
+        path: "/users",
+        authRequired: true,
+    }
+    static UserDto createUser(UserDto input) {
+        return input;
+    }
+
+    @Deprecated("use getUser(int id)")
+    static UserDto findUser(int id) {
+        return getUser(id);
+    }
+}

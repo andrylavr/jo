@@ -1,0 +1,124 @@
+package lang3.control;
+
+class SwitchRules {
+    static demo() {
+        println("=== Switch rules ===");
+
+        printHttpStatus(200);
+        printHttpStatus(404);
+        printHttpStatus(418);
+
+        printHttpGroup(201);
+        printHttpGroup(422);
+        printHttpGroup(503);
+        printHttpGroup(102);
+
+        printHttpFamily(204);
+        printHttpFamily(302);
+        printHttpFamily(429);
+        printHttpFamily(503);
+
+        printHttpRetryPolicy(200);
+        printHttpRetryPolicy(429);
+        printHttpRetryPolicy(503);
+
+        printEvaluationOrder(42);
+        printEvaluationOrder(7);
+    }
+
+    static printHttpStatus(int code) {
+        // A switch uses Go-style case and default labels with colons.
+        // Cases have no implicit fallthrough.
+        switch code {
+            case 200:
+                println("switch status: ok");
+            case 404:
+                println("switch status: not found");
+            default:
+                println("switch status: unknown");
+        }
+    }
+
+    static printHttpGroup(int code) {
+        // A comma groups multiple values in one case.
+        switch code {
+            case 200, 201, 204:
+                println("switch group: success");
+            case 400, 401, 403, 404, 422:
+                println("switch group: client error");
+            case 500, 502, 503:
+                println("switch group: server error");
+            default:
+                println("switch group: other");
+        }
+    }
+
+    static printHttpFamily(int code) {
+        // A case range uses the same `..` syntax as a for range.
+        switch code {
+            case 100..199:
+                println("switch range: informational");
+            case 200..299:
+                println("switch range: success");
+            case 300..399:
+                println("switch range: redirect");
+            case 400..499:
+                println("switch range: client error");
+            case 500..599:
+                println("switch range: server error");
+            default:
+                println("switch range: non-standard");
+        }
+    }
+
+    static printHttpRetryPolicy(int code) {
+        // A comma can group individual values and ranges.
+        switch code {
+            case 408, 425, 429, 500..599:
+                println("switch mixed range: retry later");
+            case 200..299:
+                println("switch mixed range: no retry");
+            default:
+                println("switch mixed range: inspect response");
+        }
+    }
+
+    static printEvaluationOrder(int value) {
+        println("switch evaluation order for", value);
+
+        // Cases are checked from top to bottom. After the first match,
+        // evaluation and execution skip the remaining cases.
+        switch true {
+            case isEqual(value, 10, "first"):
+                println("matched first");
+            case isEqual(value, 42, "second"):
+                println("matched second");
+            case isEqual(value, 42, "third"):
+                println("matched third");
+            default:
+                println("matched default");
+        }
+    }
+
+    static bool isEqual(int value, expected, string label) {
+        println("check", label);
+        return value == expected;
+    }
+
+    static examplesForDiagnostics(int code) {
+        // A switch case needs no break at the end.
+        // switch code {
+        //     case 200:
+        //         println("ok");
+        //         break;
+        // }
+
+        switch code {
+            case 200:
+                println("diagnostic status");
+                println("ok");
+            default:
+                println("diagnostic unknown");
+        }
+    }
+}

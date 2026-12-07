@@ -1,0 +1,43 @@
+package lang3.classes.access;
+
+public class AccessRules {
+    static demo() {
+        println("=== Access Rules ===");
+
+        // Write public class explicitly for Java-style readability.
+        // A class with no modifier is also accessible from other packages.
+        // A private class hides a top-level helper from other packages.
+        hiddenToken := new HiddenAccessToken("package helper");
+        println("hidden class is visible inside package:", hiddenToken.describe());
+
+        sample := new AccessExample(100);
+
+        // Code outside the class can read a field with no modifier.
+        println("default read =", sample.defaultScore);
+
+        // Only a method of the declaring class can change the value.
+        // sample.defaultScore = 101;
+
+        // A public field can be read and written from outside the class.
+        println("public before =", sample.publicScore);
+        sample.publicScore = 25;
+        println("public after =", sample.publicScore);
+
+        // A private field is accessible only within its declaring class.
+        // println(sample.privateScore);
+        // sample.privateScore = 35;
+        println("private through method =", sample.privateValueForDemo());
+
+        // A protected field is outside the public API.
+        // println(sample.protectedScore);
+        // sample.protectedScore = 45;
+        // sample.boostProtectedScore(5);
+
+        sample.bumpInsideClass();
+        println("after inside update:", sample.describe());
+
+        child := new AccessChild(200);
+        child.updateFromChild();
+        println("after child update:", child.describe());
+    }
+}

@@ -1,0 +1,104 @@
+package lang3.control;
+
+class ForLoop {
+    static demo() {
+        nums := []int{10, 20, 30, 40, 50};
+
+        // Classic for loop.
+        println("=== Classic for ===");
+        for int i = 0; i < nums.length; i++ {
+            println("nums[", i, "] =", nums[i]);
+        }
+
+        // A while-style loop uses for with just a condition.
+        println("=== While-style ===");
+        idx := 0;
+        for idx < nums.length {
+            println("idx =", idx);
+            idx++;
+        }
+
+        // Short range form over values only.
+        println("=== Value-only ===");
+        for n : nums {
+            println("n =", n);
+        }
+
+        // Iteration over strings with an inferred element type.
+        println("=== Range over strings ===");
+        tags := []string{"alpha", "beta", "gamma"};
+        for tag : tags {
+            println("tag:", tag);
+        }
+
+        // Range iteration with an index and a value.
+        println("=== Index + value ===");
+        for i, n : nums {
+            println(i, ":", n);
+        }
+
+        // The placeholder `_` explicitly discards the value.
+        println("=== Index-only ===");
+        for i, _ : nums {
+            println("index =", i);
+        }
+
+        // break and continue work in any for loop.
+        println("=== Continue / break ===");
+        sum := 0;
+        for value : nums {
+            if value == 20 {
+                continue;
+            }
+            sum += value;
+            if sum > 90 {
+                println("reach limit with value", value);
+                break;
+            }
+        }
+        println("sum after break =", sum);
+
+        // Labels let break and continue target an enclosing loop.
+        println("=== Labeled break ===");
+        outer:
+        for int round = 0; round < 3; round++ {
+            inner:
+            for value : nums {
+                if value == 20 {
+                    println("continue inner on", value);
+                    continue inner;
+                }
+                if value == 30 {
+                    println("continue outer on", value);
+                    continue outer;
+                }
+                if value == 40 {
+                    println("stop entire loop on", value);
+                    break outer;
+                }
+            }
+        }
+
+        // Numeric range `for i : 1..10`.
+        println("=== Range literal ===");
+        for step : 1..5 {
+            println("step", step);
+        }
+        m := 5;
+        n := 8;
+        for step : m..n {
+            println("step from vars", step);
+        }
+
+        // An empty for header creates an infinite loop.
+        println("=== Infinite countdown ===");
+        counter := 3;
+        for {
+            println("tick", counter);
+            counter--;
+            if counter == 0 {
+                break;
+            }
+        }
+    }
+}

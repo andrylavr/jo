@@ -1,0 +1,116 @@
+package lang3.slices;
+
+class SlicesShowcase {
+    static demo() {
+        println("=== Slices ===");
+
+        nums := []int{1, 2, 3, 4, 5};
+
+        println("nums.length =", nums.length);
+        println("nums.empty =", nums.empty);
+        println("nums.first =", nums.first);
+        println("nums.last =", nums.last);
+
+        extra := []int{40, 41};
+        nums += extra;
+        println("after += slice length =", nums.length);
+
+        // append makes it explicit that new values are added to the slice.
+        beforeAppend := nums.length;
+        append(nums, 700);
+        println("length after ignored append() =", nums.length);
+        println("append() without assignment unchanged?", nums.length == beforeAppend);
+
+        nums = append(nums, 500, 501);
+        println("after append() length =", nums.length);
+
+        a := []int{40, 41};
+        b := []int{100, 200};
+        merged := a + b;
+        println("merged slice:", merged);
+
+        nums.push(90, 91);
+        println("after push() last =", nums.last);
+
+        popped := nums.pop();
+        shifted := nums.shift();
+        println("pop() =", popped, "shift() =", shifted);
+
+        nums.insert(1, 99);
+        println("value at index 1 after insert =", nums[1]);
+
+        removed := nums.remove(3);
+        println("remove(3) returned", removed);
+
+        prefix := nums[:3];
+        mid := nums[1:4];
+        suffix := nums[2:];
+        println("prefix slice:", prefix);
+        println("mid slice:", mid);
+        println("suffix slice:", suffix);
+
+        cloneBuffer := nums.clone();
+        cloneBuffer.reverse();
+        println("reverse() result:", cloneBuffer);
+
+        nums.sort();
+        println("sorted in place:", nums);
+        sortedCopy := nums.sorted();
+        println("sorted() copy:", sortedCopy);
+
+        idx := nums.indexOf(3);
+        exists := nums.hasValue(3);
+        println("indexOf(3) =", idx, "hasValue(3) =", exists);
+
+        copyDest := make([]int, nums.length);
+        copy(copyDest, nums);
+        println("after built-in copy:", copyDest);
+
+        reuse := make([]int, nums.length);
+        nums.copyTo(reuse);
+        println("after instance copy:", reuse);
+
+        cloned := nums.clone();
+        cloned.clear();
+        println("cloned cleared, original empty?", nums.empty);
+        println("cloned empty?", cloned.empty);
+
+        nums.clear();
+        println("After clear():", nums.empty);
+
+        // Removal by value is a separate operation from remove(index).
+        duplicates := []int{1, 2, 1, 3, 1};
+        removedFirst := duplicates.removeValue(1);
+        println("removeValue:", removedFirst, duplicates);
+        // Expected: removeValue: true [2 1 3 1]
+        removedCount := duplicates.removeValues(1);
+        println("removeValues:", removedCount, duplicates);
+        // Expected: removeValues: 2 [2 3]. The remaining elements keep their order.
+        println("missing values:", duplicates.removeValue(99), duplicates.removeValues(99));
+        // Expected: missing values: false 0
+
+        // Like sorted(), reversed returns a copy and leaves the original buffer intact.
+        forward := []int{10, 20, 30};
+        backward := forward.reversed();
+        println("reversed copy:", backward, forward);
+        // Expected: reversed copy: [30 20 10] [10 20 30]
+        backward[0] = 99;
+        println("independent reversal:", backward, forward);
+        // Expected: independent reversal: [99 20 10] [10 20 30]
+
+        // hasIndex checks the bounds of the current slice. hasValue searches for a value.
+        slots := make([]int, 2, 5);
+        slots[0] = 7;
+        println("index bounds:", slots.hasIndex(-1), slots.hasIndex(0), slots.hasIndex(1), slots.hasIndex(2));
+        // Expected: index bounds: false true true false
+        // Valid indices are based on length even though slots.capacity == 5.
+        println("index and value:", slots.hasIndex(0), slots.hasValue(0));
+        // Expected: index and value: true true. The zero is stored in slots[1].
+        tail := slots[1:];
+        println("view indices:", tail.hasIndex(0), tail.hasIndex(1));
+        // Expected: view indices: true false. Indices are relative to the start of the view.
+        slots.clear();
+        println("empty search:", slots.hasIndex(0), slots.hasValue(0));
+        // Expected: empty search: false false
+    }
+}

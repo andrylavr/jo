@@ -1,0 +1,31 @@
+package lang3.enums;
+
+public enum class WeaponType {
+    Sword,
+    Bow,
+    Staff
+
+    string label() {
+        switch this {
+            case Sword:
+                return "Sword";
+            case Bow:
+                return "Bow";
+            case Staff:
+                return "Staff";
+        }
+        return "Unknown";
+    }
+
+    string role() {
+        switch this {
+            case Sword:
+                return "melee";
+            case Bow:
+                return "ranged";
+            case Staff:
+                return "caster";
+        }
+        return "unknown";
+    }
+}

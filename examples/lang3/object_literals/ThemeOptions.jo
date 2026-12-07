@@ -1,0 +1,11 @@
+package lang3.object_literals;
+
+class ThemeOptions {
+    public string name = "light";
+    public int accentColor = 0x3366cc;
+    public bool highContrast;
+
+    string describe() {
+        return name + " accent=" + accentColor + " highContrast=" + highContrast;
+    }
+}

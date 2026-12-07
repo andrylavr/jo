@@ -1,0 +1,14 @@
+package lang3.entrypoints;
+
+class MainWithExitCode {
+    static int main([]string args) {
+        println("main(args) can return an exit code");
+        println("args length:", args.length);
+
+        if args.empty {
+            return 0;
+        }
+
+        return 1;
+    }
+}

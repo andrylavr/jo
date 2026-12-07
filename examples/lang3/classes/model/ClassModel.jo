@@ -1,0 +1,19 @@
+package lang3.classes.model;
+
+class ClassModel {
+    static demo() {
+        println("=== Class Model ===");
+
+        player := new Player(1, "Mira");
+        println(player.describe());
+        println("public read id =", player.id);
+        println("public read health =", player.health);
+
+        player.damage(35);
+        println(player.describe());
+        println("alive =", player.alive());
+
+        // Fields with no modifier are publicly readable and writable only by their declaring class.
+        // player.health = 100;
+    }
+}

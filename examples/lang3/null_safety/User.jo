@@ -1,0 +1,21 @@
+package lang3.null_safety;
+
+class User {
+    string name;
+    int age;
+    Profile profile;
+
+    User(string name, int age, Profile profile) {
+        this.name = name;
+        this.age = age;
+        this.profile = profile;
+    }
+
+    string greeting() {
+        return "hello, " + name;
+    }
+
+    sayHello() {
+        println(greeting());
+    }
+}

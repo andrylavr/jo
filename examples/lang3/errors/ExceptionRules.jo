@@ -1,0 +1,80 @@
+package lang3.errors;
+
+class ExceptionRules {
+    static demo() {
+        println("=== Exceptions ===");
+
+        loadConfig("app.json");
+        loadConfig("missing.json");
+        loadConfig("broken.json");
+        loadConfig("panic.json");
+
+        // A catch without a parameter handles any Error without binding it to a variable.
+        try {
+            readConfig("missing.json");
+        } catch {
+            println("using default config");
+        }
+
+        examplesForDiagnostics();
+    }
+
+    static loadConfig(string path) {
+        try {
+            text := readConfig(path);
+            println("loaded config:", text);
+        } catch MissingConfigError error {
+            printerr("missing config:", error);
+        } catch InvalidConfigError error {
+            printerr("invalid config:", error);
+        } catch ConfigError error {
+            printerr("generic config error:", error);
+        } catch error {
+            printerr("unexpected error:", error);
+        } finally {
+            println("load finished:", path);
+        }
+    }
+
+    static string readConfig(string path) {
+        if path == "missing.json" {
+            throw new MissingConfigError(path);
+        }
+
+        if path == "broken.json" {
+            throw new InvalidConfigError(path);
+        }
+
+        if path == "panic.json" {
+            throw new Error("unexpected loader failure");
+        }
+
+        return "{name: \"demo\"}";
+    }
+
+    static examplesForDiagnostics() {
+        // GOOD: A typed catch uses no extra parentheses.
+        // catch MissingConfigError error {
+        // }
+
+        // GOOD: A catch-all can omit the type because error has type Error.
+        // catch error {
+        // }
+
+        // BAD: throw accepts only Error and its subclasses.
+        // throw "broken";
+
+        // BAD: The standard error model does not use Go-style error results.
+        // text, err := readConfig("app.json");
+
+        // BAD: The standard error model does not use Result<T,E>.
+        // Result<string, ConfigError> result = readConfig("app.json");
+
+        // BAD: Go-style defer is unsupported.
+        // defer closeConfig();
+
+        // BAD: using is unsupported.
+        // using config := openConfig("app.json") {
+        // }
+    }
+}

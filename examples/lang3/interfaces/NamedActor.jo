@@ -1,0 +1,13 @@
+package lang3.interfaces;
+
+class NamedActor {
+    protected string name;
+
+    NamedActor(string name) {
+        this.name = name;
+    }
+
+    string baseLabel() {
+        return name;
+    }
+}

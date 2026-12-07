@@ -1,0 +1,51 @@
+package lang3.null_safety;
+
+class NullSafetyShowcase {
+    static demo() {
+        println("=== Null safety operators ===");
+
+        User active = new User("Mira", 31, new Profile("Mira Vale", "mira@example.test"));
+        User guest = null;
+        User incomplete = new User("Nova", 0, null);
+
+        // A safe call supplies no default value for the type.
+        // If the receiver is null, the entire chain evaluates to null.
+        println("active name:", active?.name ?? "guest");
+        println("guest name:", guest?.name ?? "guest");
+
+        // A primitive result requires an explicit fallback.
+        int activeAge = active?.age ?? 0;
+        int guestAge = guest?.age ?? 0;
+        println("active age:", activeAge);
+        println("guest age:", guestAge);
+
+        // The chain can short-circuit at any step.
+        string activeDisplayName = active?.profile?.displayName ?? "anonymous";
+        string guestDisplayName = guest?.profile?.displayName ?? "anonymous";
+        string incompleteDisplayName = incomplete?.profile?.displayName ?? "anonymous";
+        println("active display:", activeDisplayName);
+        println("guest display:", guestDisplayName);
+        println("incomplete display:", incompleteDisplayName);
+
+        // The same rule applies to safe method calls.
+        println("active greeting:", active?.greeting() ?? "hello, guest");
+        println("guest greeting:", guest?.greeting() ?? "hello, guest");
+        println("active profile:", active?.profile?.label() ?? "no profile");
+        println("incomplete profile:", incomplete?.profile?.label() ?? "no profile");
+
+        // A safe call can be used as a statement without ?? when its result is unused.
+        // If the receiver is null, the call is skipped.
+        active?.sayHello();
+        guest?.sayHello();
+        active?.profile?.printLabel();
+        incomplete?.profile?.printLabel();
+
+        // Null coalescing preserves non-null values such as false and zero.
+        User newborn = new User("Zero", 0, null);
+        int newbornAge = newborn?.age ?? 99;
+        println("newborn age:", newbornAge);
+
+        // This code should be an error without ?? because user?.age can be null:
+        // int brokenAge = guest?.age;
+    }
+}

@@ -1,0 +1,22 @@
+package lang3.basics;
+
+class ZeroValueState {
+    bool enabled;
+    int signedInt;
+    int8 signedInt8;
+    int16 signedInt16;
+    int32 signedInt32;
+    int64 signedInt64;
+    uint flags;
+    uint8 unsignedInt8;
+    byte rawByte;
+    uint16 unsignedInt16;
+    uint32 unsignedInt32;
+    uint64 unsignedInt64;
+    float32 scale;
+    float64 ratio;
+    rune marker;
+    string title;
+    ZeroValueState parent;
+    []int points;
+}

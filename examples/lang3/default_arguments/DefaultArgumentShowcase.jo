@@ -1,0 +1,34 @@
+package lang3.default_arguments;
+
+class DefaultArgumentShowcase {
+    static demo() {
+        println("=== Default arguments ===");
+
+        client := new HttpClient();
+
+        client.request("/health");
+        client.request("/users", "POST");
+        client.request("/slow", "GET", 10000);
+        client.request("/json", "POST", 5000, Headers.json());
+
+        client.retry("/health");
+        client.retry("/health", 5);
+        client.retry("/health", 5, 1000);
+
+        log("server started");
+        log("disk almost full", LogLevel.Warn);
+
+        // Default arguments let callers omit only trailing positional arguments.
+        // Named arguments are outside the scope of this example.
+        // client.request("/json", headers: Headers.json());
+        // client.request("/json", 5000);
+
+        // Error: a required parameter cannot follow a parameter with a default.
+        // bad(string host = "localhost", int port) {
+        // }
+    }
+
+    static log(string message, LogLevel level = LogLevel.Info) {
+        println("log:", level.label(), message);
+    }
+}

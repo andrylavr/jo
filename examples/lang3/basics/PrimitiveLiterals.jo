@@ -1,0 +1,184 @@
+package lang3.basics;
+
+class PrimitiveLiterals {
+    // The constant's declared type gives the literal 2 type int64 without an i64 suffix.
+    // The spelling 2i64 is also valid and repeats the declared type here.
+    private const int64 serialVersionUID = 2;
+
+    static demo() {
+        println("=== Primitives and Literals ===");
+        boolLiterals();
+        signedIntegers();
+        unsignedIntegers();
+        floatLiterals();
+        textLiterals();
+        nullLiteral();
+        inferredDeclarations();
+        literalSuffixes();
+    }
+
+    static boolLiterals() {
+        println("-- bool literals --");
+
+        bool enabled = true;
+        bool archived = false;
+
+        println("enabled =", enabled);
+        println("archived =", archived);
+        println("enabled && !archived =", enabled && !archived);
+    }
+
+    static signedIntegers() {
+        println("-- signed integers --");
+
+        int zero = 0;
+        int negative = -42;
+        int8 signedByte = -128;
+        int16 shortWave = 1024;
+        int32 runeCode = 9731;
+        // The variable's declared type determines the literal's type, so the i64 suffix is optional.
+        int64 population = 8000000000;
+        int accentColor = 0x3366cc;
+
+        println("zero =", zero);
+        println("negative =", negative);
+        println("int8 signedByte =", signedByte);
+        println("int16 shortWave =", shortWave);
+        println("int32 runeCode =", runeCode);
+        println("int64 population =", population);
+        println("hex accentColor =", accentColor);
+    }
+
+    static unsignedIntegers() {
+        println("-- unsigned integers --");
+
+        uint retries = 3;
+        uint8 smallPacket = 255;
+        byte asciiA = 65;
+        uint16 port = 443;
+        uint32 ipChunk = 3232235521;
+        uint64 diskSize = 4294967296;
+
+        println("uint retries =", retries);
+        println("uint8 smallPacket =", smallPacket);
+        println("byte asciiA =", asciiA);
+        println("uint16 port =", port);
+        println("uint32 ipChunk =", ipChunk);
+        println("uint64 diskSize =", diskSize);
+    }
+
+    static floatLiterals() {
+        println("-- float literals --");
+
+        // A float32 declaration also supplies the literal's type, making the f suffix optional.
+        float32 ratio = 0.75;
+        float32 typedScale = 1.25f;
+        float64 pi = 3.1415926535;
+        float64 gravity = 9.81;
+        float64 exactZero = 0.0;
+        plainFloat := 2.;
+        explicitFloat32 := 1f;
+
+        println("float32 ratio =", ratio);
+        println("float32 typedScale =", typedScale);
+        println("float64 pi =", pi);
+        println("float64 gravity =", gravity);
+        println("float64 exactZero =", exactZero);
+        println("2. inferred as float64 =", plainFloat);
+        println("1f inferred as float32 =", explicitFloat32);
+    }
+
+    static textLiterals() {
+        println("-- text literals --");
+
+        string empty = "";
+        string language = "jo";
+        string greeting = "hello, " + language;
+        string rawPath = `C:\work\jo\examples`;
+        string rawMultiline = `first line
+second line`;
+        rune newline = '\n';
+        rune latin = 'A';
+        rune lambda = 'λ';
+        rune snowman = '\u2603';
+
+        println("empty =", empty);
+        println("greeting =", greeting);
+        println("raw path keeps slashes =", rawPath);
+        println("raw multiline =", rawMultiline);
+        println("rune newline =", newline);
+        println("rune latin =", latin);
+        println("rune lambda =", lambda);
+        println("rune snowman =", snowman);
+    }
+
+    static nullLiteral() {
+        println("-- null literal --");
+
+        MainScreen activeScreen = null;
+
+        println("activeScreen =", activeScreen);
+        println("null == null", null == null);
+    }
+
+    static inferredDeclarations() {
+        println("-- inferred declarations --");
+
+        answer := 42;
+        negative := -7;
+        title := "jo";
+        enabled := true;
+        letter := 'A';
+
+        float32 ratio = 0.5;
+        float64 gravity = 9.81;
+
+        println("answer inferred as int =", answer);
+        println("negative inferred as int =", negative);
+        println("title inferred as string =", title);
+        println("enabled inferred as bool =", enabled);
+        println("letter inferred as rune =", letter);
+        println("float32 still comes from context =", ratio);
+        println("float64 still comes from context =", gravity);
+    }
+
+    static literalSuffixes() {
+        println("-- literal suffixes --");
+
+        // Without a type context, an integer literal has type int.
+        // Use a suffix to specify a literal's type explicitly.
+        // The examples below show suffixes. The declared type already supplies the type
+        // in declarations like int8 hp = 120; and int64 stars = 9000000000;.
+        int8 hp = 120i8;
+        int16 altitude = 1200i16;
+        int32 entityId = 77i32;
+        int64 stars = 9000000000i64;
+
+        uint flags = 7u;
+        uint8 mask = 255u8;
+        uint16 channel = 65535u16;
+        uint32 color = 0xff3366u32;
+        uint64 capacity = 1u64;
+
+        float32 ratioFromSuffix = 0.5f;
+        float32 ratioFromContext = 0.5;
+        float64 deltaFromContext = 0.016;
+
+        println("int8 hp =", hp);
+        println("int16 altitude =", altitude);
+        println("int32 entityId =", entityId);
+        println("int64 stars =", stars);
+        println("uint flags =", flags);
+        println("uint8 mask =", mask);
+        println("uint16 channel =", channel);
+        println("uint32 color =", color);
+        println("uint64 capacity =", capacity);
+        println("float32 ratioFromSuffix =", ratioFromSuffix);
+        println("float32 ratioFromContext =", ratioFromContext);
+        println("float64 deltaFromContext =", deltaFromContext);
+    }
+
+    class MainScreen {
+    }
+
+}

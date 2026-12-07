@@ -1,0 +1,14 @@
+package lang3.annotations;
+
+import js.annotations.Module;
+
+@Module("three")
+native class Vector3 {
+    float64 x;
+    float64 y;
+    float64 z;
+
+    Vector3(float64 x, float64 y, float64 z);
+
+    Vector3 normalize();
+}

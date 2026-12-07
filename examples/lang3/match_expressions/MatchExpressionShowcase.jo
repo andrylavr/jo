@@ -1,0 +1,112 @@
+package lang3.match_expressions;
+
+import lang3.type_checks.Item;
+import lang3.type_checks.PotionItem;
+import lang3.type_checks.WeaponItem;
+
+class MatchExpressionShowcase {
+    static demo() {
+        println("=== Match expressions ===");
+
+        println("status 200:", statusText(200));
+        println("status 404:", statusText(404));
+        println("status 418:", statusText(418));
+
+        println("kind 201:", statusKind(201));
+        println("kind 422:", statusKind(422));
+        println("kind 503:", statusKind(503));
+        println("priority urgent:", priority("urgent"));
+        println("priority unknown:", priority("other"));
+
+        Item weapon = new WeaponItem("sword", 12);
+        Item potion = new PotionItem("small potion", 8);
+        Item missing = null;
+
+        println("weapon label:", itemLabel(weapon));
+        println("potion label:", itemLabel(potion));
+        println("missing label:", itemLabel(missing));
+
+        println("connection new:", connectionLabel(ConnectionState.New));
+        println("connection active:", connectionLabel(ConnectionState.Active));
+        println("connection closed:", connectionLabel(ConnectionState.Closed));
+    }
+
+    static string statusText(int code) {
+        return match code {
+            case 200 -> "ok";
+            case 404 -> "not found";
+            default -> "unknown";
+        }
+    }
+
+    static int sign(float32 value) {
+        // Use match like switch true when an expression result is needed.
+        // Conditions are checked in order. Only the selected branch is evaluated.
+        return match true {
+            case value > 0 -> 1;
+            case value == 0 -> 0;
+            default -> -1;
+        }
+    }
+
+    static string statusKind(int code) {
+        // Open-ended types such as int and string require a default branch because
+        // the compiler cannot prove that the cases cover every possible value.
+        return match code {
+            case 200, 201, 204 -> "success";
+            case 400, 401, 403, 404, 422 -> "client error";
+            case 500, 502, 503 -> "server error";
+            default -> "other";
+        }
+    }
+
+    static int priority(string kind) {
+        // A match with no matching branch must not silently return the type's default value.
+        // Write the fallback explicitly.
+        return match kind {
+            case "urgent" -> 10;
+            case "normal" -> 5;
+            default -> 0;
+        }
+    }
+
+    static string itemLabel(Item item) {
+        // Matching an object or interface currently requires default in almost every case.
+        // Without sealed types, the compiler cannot know every implementation of Item.
+        return match item {
+            case WeaponItem weapon -> "weapon: " + weapon.label();
+            case PotionItem potion -> "potion: " + potion.label();
+            case null -> "missing";
+            default -> "unknown item";
+        }
+    }
+
+    static string connectionLabel(ConnectionState state) {
+        // An enum match can omit default if it lists every variant.
+        return match state {
+            case ConnectionState.New -> "new";
+            case ConnectionState.Active -> "active";
+            case ConnectionState.Closed -> "closed";
+        }
+    }
+
+    static examplesForDiagnostics(ConnectionState state, int code) {
+        // Error: an enum match without default must cover every enum variant.
+        // string brokenEnum = match state {
+        //     case ConnectionState.New -> "new";
+        //     case ConnectionState.Active -> "active";
+        // }
+
+        // Error: an int match without default is non-exhaustive.
+        // string brokenCode = match code {
+        //     case 200 -> "ok";
+        //     case 404 -> "not found";
+        // }
+
+        // Write the type's default value explicitly if the match should return it.
+        // int explicitDefault = match code {
+        //     case 200 -> 1;
+        //     default -> 0;
+        // }
+    }
+}

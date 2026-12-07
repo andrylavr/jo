@@ -1,0 +1,754 @@
+package lang3.maps;
+
+import jo.MapEntry;
+import jo.Maps;
+import jo.Slices;
+
+// Built-in maps work in both the native VM and WASM.
+// Map literals use map<K, V>. Operations shared with slices use the same names.
+class MapsShowcase {
+    private static int factoryCalls = 0;
+
+    // Alphabetical list of supported operations.
+    // The demo illustrates these operations and is checked in both VMs.
+    // Factories, predicates, and transformations accept typed lambdas.
+    static apiByName() {
+        m := map<string, int> {"foo": 123};
+        target := map<string, int> {};
+
+        // clear removes all entries.
+        m.clear();
+
+        // clone creates a shallow copy of the entries.
+        cloned := m.clone();
+
+        // copyTo adds entries to the destination and overwrites matching keys.
+        m.copyTo(target);
+
+        // empty reports whether the map has any entries.
+        isEmpty := m.empty;
+
+        // entries returns an independent slice of MapEntry<K, V> pairs.
+        pairs := m.entries;
+
+        // equals checks that the maps have the same keys and that their values compare equal with ==, regardless of order.
+        sameEntries := m.equals(target);
+
+        // filtered returns a new map with the entries that pass the predicate.
+        positive := m.filtered((key, value) -> value > 0);
+
+        // get returns the value or the zero value for its type.
+        lookupValue := m.get("foo");
+
+        // This get overload returns the fallback value if the key is absent.
+        valueOrDefault := m.get("missing", 99);
+
+        // getOrCreate lazily creates, stores, and returns a value.
+        created := m.getOrCreate("new", key -> key.length);
+
+        // hasKey checks whether a key exists regardless of its value.
+        keyExists := m.hasKey("foo");
+
+        // hasValue searches for a value.
+        valueExists := m.hasValue(123);
+
+        // keys returns a snapshot slice of the keys.
+        keys := m.keys;
+
+        // length returns the number of entries.
+        count := m.length;
+
+        // remove deletes a key and returns its value or the zero value for its type.
+        removed := m.remove("foo");
+
+        // removeIf deletes entries that match a predicate and returns the number removed.
+        removedByCondition := m.removeIf((key, value) -> value <= 0);
+
+        // removeMany deletes the specified keys and returns the number removed.
+        removedKeys := m.removeMany("foo", "bar");
+
+        // removeValue removes one matching entry and returns a bool.
+        removedValue := m.removeValue(123);
+
+        // removeValues removes all matching entries and returns the number removed.
+        removedValues := m.removeValues(123);
+
+        // replaceAll transforms values with access to their keys.
+        m.replaceAll((key, current) -> current + 1);
+
+        // set adds or overwrites an entry.
+        m.set("foo", 123);
+        // Indexed writes support increment and compound assignment.
+        m["errors"]++;
+        m["errors"] += 5;
+
+        // setIfNotExists writes a value only if the key is absent.
+        writtenIfNotExists := m.setIfNotExists("bar", 456);
+
+        // setnx is a short alias for setIfNotExists and returns the same bool result.
+        writtenWithAlias := m.setnx("baz", 789);
+
+        // setOrCombine stores the incoming value if the key is absent.
+        // For an existing key, it combines the current and incoming values and stores the result.
+        combined := m.setOrCombine("foo", 1, (current, incoming) -> current + incoming);
+
+        // values returns a snapshot slice of the values.
+        values := m.values;
+    }
+
+    static demo() {
+        println("=== Maps ===");
+        m := map<string, int> {
+            "foo": 123,
+            "bar": 456,
+            "baz": 789,
+        };
+
+        // Indexing and method calls are two forms of the same operation.
+        m["qwe"] = 123;
+        m.set("qwe", 123);
+        i := m["qwe"];
+        i2 := m.get("qwe");
+        println(i, i2);
+
+        // The explicit type and the empty literal use the same type syntax.
+        map<string, int> empty = map<string, int> {};
+        println("empty:", empty.empty, empty.length);
+
+        // Zero initialization makes the map ready for writes.
+        // Separate declarations create independent maps. Assignment shares a map.
+        map<string, int> ready;
+        map<string, int> separate;
+        sharedReady := ready;
+        ready["first"] = 1;
+        println("initialized:", sharedReady["first"], separate.empty);
+        // Expected: initialized: 1 true
+
+        // Merging creates a new map. For duplicate keys, the right-hand value wins.
+        defaults := map<string, int> {"volume": 80, "timeout": 30, "retries": 3};
+        settings := map<string, int> {"volume": 50, "retries": 0};
+        originalSettings := settings;
+        settings = defaults + settings;
+        println("settings:", settings["volume"], settings["timeout"], settings["retries"]);
+        // Expected: settings: 50 30 0
+        // A zero on the right is an explicitly set value.
+
+        // Changing the result leaves the entries in both source maps intact.
+        settings["timeout"] = 60;
+        println("sources:", defaults["timeout"], originalSettings.hasKey("timeout"));
+        // Expected: sources: 30 false
+        // The copy is shallow. Object values remain shared references.
+
+        // += adds entries to the existing map, so all references to it see the changes.
+        m1 := map<string, int> {"foo": 1, "bar": 2};
+        m2 := map<string, int> {"bar": 20, "baz": 3};
+        originalM1 := m1;
+        m1 += m2;
+        println("combined:", m1["foo"], m1["bar"], m1["baz"]);
+        // Expected: combined: 1 20 3
+        println("shared reference:", originalM1["bar"], originalM1.hasKey("baz"));
+        // Expected: shared reference: 20 true
+        // The result has its own entries, independent of the right-hand map.
+        m1["bar"] = 200;
+        println("shared update:", originalM1["bar"]);
+        // Expected: shared update: 200
+        println("right source:", m2["bar"]);
+        // Expected: right source: 20
+        // For a complex left-hand side, the receiver and index are evaluated once.
+
+        // As with slices, length and empty are accessed as properties.
+        println("length:", m.length);
+        println("empty:", m.empty);
+
+        // hasKey checks whether the key exists regardless of its associated value.
+        m["zero"] = 0;
+        println("presence:", m.hasKey("zero"), m.hasKey("missing"));
+        // A missing key yields the zero value of the map's value type.
+        println("missing:", m["missing"], m.get("missing"));
+
+        // Reading a missing key returns the zero value of the map's value type and creates no entry.
+        beforeMissingRead := m.length;
+        v := m["not_exist"];
+        println("missing index:", v, m.hasKey("not_exist"), m.length == beforeMissingRead);
+        // Expected: missing index: 0 false true
+        // The existing zero key above also returns 0, and hasKey returns true for it.
+
+        // The map's value type determines the zero value.
+        flags := map<string, bool> {};
+        labels := map<string, string> {};
+        groups := map<string, []int>{};
+        objects := map<string, MapValue> {};
+        println("missing defaults:", flags["missing"], labels["missing"] == "", groups["missing"].empty, objects["missing"] == null);
+        // Expected: missing defaults: false true true true
+
+        // Compound assignment updates the value for a key.
+        m["qwe"] += 1;
+        println("updated:", m["qwe"]);
+
+        // Assignment shares the map. clone copies its entries.
+        alias := m;
+        cloned := m.clone();
+        alias["foo"] = 321;
+        println("shared:", m["foo"]);
+        println("cloned:", cloned["foo"]);
+
+        // As in nums.copyTo(target), the receiver is the source and the argument is the destination.
+        // Copying adds entries and overwrites matching keys
+        // while preserving the other entries in the destination.
+        target := map<string, int> {"keep": 1};
+        m.copyTo(target);
+        println("copied:", target["foo"], target["keep"]);
+
+        // remove returns the removed value or the zero value of the map's value type if the key is absent.
+        removed := m.remove("bar");
+        println("removed:", removed, m.hasKey("bar"));
+        // Expected: removed: 456 false
+
+        // Search by value to remove one matching entry, then remove the remaining matches.
+        statuses := map<string, string> {
+            "first": "done",
+            "second": "pending",
+            "third": "done",
+            "fourth": "done",
+        };
+        removedValue := statuses.removeValue("done");
+        println("one value:", removedValue, statuses.length);
+        // Expected: one value: true 3
+        // Any of the matching entries may be removed.
+        removedValues := statuses.removeValues("done");
+        println("removed by value:", removedValues, statuses.length, statuses["second"]);
+        // Expected: removed by value: 2 1 pending
+        println("no matches:", statuses.removeValues("done"));
+        // Expected: no matches: 0
+        println("no single match:", statuses.removeValue("done"));
+        // Expected: no single match: false
+
+        // removeMany takes keys and counts each removed key once, even if it is passed multiple times.
+        pending := map<string, int> {"a": 1, "b": 2, "c": 3, "d": 4};
+        removedKeys := pending.removeMany("a", "a", "missing", "b");
+        println("removed keys:", removedKeys, pending.length);
+        // Expected: removed keys: 2 2
+
+        // Like other varargs calls in Jo, this call accepts a spread slice.
+        keysToRemove := []string{"c", "d"};
+        println("spread removal:", pending.removeMany(keysToRemove...), pending.empty);
+        // Expected: spread removal: 2 true
+        println("no keys:", pending.removeMany());
+        // Expected: no keys: 0
+
+        // An entry with a null value can be removed the same way as any other entry.
+        nullableValues := map<string, MapsShowcase> {"first": null, "second": new MapsShowcase(), "third": null};
+        println("removed nulls:", nullableValues.removeValues(null), nullableValues.length);
+        // Expected: removed nulls: 2 1
+
+        // Map iteration uses the existing Jo loop syntax.
+        // Entry order is currently unspecified.
+        for key, value : m {
+            println(key, value);
+        }
+
+        // Clearing the map is visible through all references to it. The clone is independent.
+        m.clear();
+        println("cleared:", m.length, alias.empty, cloned.empty);
+        // The entry copy is shallow. Nested objects and slice buffers remain
+        // shared, just as when cloning a slice.
+
+        cities := map<string, string> {
+            "England": "London",
+            "Germany": "Berlin",
+        };
+
+        // A get overload supplies the lookup behavior of getOrDefault.
+        // It returns the fallback only for a missing key and leaves the map intact.
+        println("existing:", cities.get("England", "Unknown"));
+        println("missing:", cities.get("Canada", "Unknown"));
+        println("not inserted:", cities.hasKey("Canada"));
+
+        // A stored zero value still counts as a present entry.
+        counts := map<string, int> {"zero": 0};
+        println("zero:", counts.get("zero", 99));
+        println("fallback:", counts.get("missing", 99));
+        // The second argument is evaluated before the call, as with any ordinary method.
+        // The getOrCreate example below shows how to create and store a value lazily.
+
+        // A missing counter reads as 0. Incrementing it creates an entry.
+        counts["errors"]++;
+        println("first error:", counts["errors"]);
+        // Expected: first error: 1
+        counts["errors"] += 5;
+        println("more errors:", counts["errors"]);
+        // Expected: more errors: 6
+        // Each such operation evaluates the map and key exactly once.
+
+        // This writes only if the key is absent and returns a bool indicating whether it wrote.
+        // Existing values of 0 and null both count as entries.
+        inserted := cities.setIfNotExists("Canada", "Ottawa");
+        insertedAgain := cities.setIfNotExists("Canada", "Unknown");
+        println("inserted:", inserted, insertedAgain, cities["Canada"]);
+
+        // The short name has the same behavior and preserves existing values.
+        aliasInserted := cities.setnx("Norway", "Oslo");
+        aliasInsertedAgain := cities.setnx("Norway", "Unknown");
+        println("setnx:", aliasInserted, aliasInsertedAgain, cities["Norway"]);
+        // Expected: setnx: true false Oslo
+        println("setnx zero:", counts.setnx("zero", 99), counts["zero"]);
+        // Expected: setnx zero: false 0
+
+        // hasKey searches for a key. hasValue searches for a value.
+        println("value:", cities.hasValue("London"));
+
+        // keys and values return independent snapshot slices in unspecified order.
+        // Separate calls can return slices whose indices do not correspond.
+        keys := cities.keys;
+        values := cities.values;
+        cities.set("France", "Paris");
+        println("snapshots:", keys.length, values.length, cities.length);
+
+        // The first removal returns Paris. The second returns an empty string.
+        removedCity := cities.remove("France");
+        notRemoved := cities.remove("France");
+        println("removed:", removedCity, notRemoved);
+        // Expected: removedCity == "Paris", notRemoved == "".
+
+        // Key presence distinguishes a missing reference from a stored null.
+        refs := map<string, MapsShowcase> {"known": null};
+        fallback := new MapsShowcase();
+        println("stored null:", refs.get("known", fallback) == null);
+        println("missing ref:", refs.get("missing", fallback) == fallback);
+        println("kept null:", refs.setIfNotExists("known", fallback), refs["known"] == null);
+
+        factoryCalls = 0;
+        cachedCities := map<string, string> {};
+
+        // The lambda receives the key. Its result is stored and returned.
+        first := cachedCities.getOrCreate("England", key -> createCapital(key));
+        // A future syntax extension would accept a method with the signature string -> string.
+        // first := cachedCities.getOrCreate("England", createCapital);
+        println("created:", first, cachedCities["England"], factoryCalls);
+        // Expected: created: London London 1
+
+        // The key already exists, so the second lambda body is skipped.
+        again := cachedCities.getOrCreate("England", key -> createCapital("Canada"));
+        println("reused:", again, factoryCalls, cachedCities.length);
+        // Expected: reused: London 1 1
+
+        // A stored zero is reused without creating a new value.
+        zero := counts.getOrCreate("zero", key -> key.length);
+        println("kept zero:", zero);
+        // Expected: kept zero: 0
+
+        // The factory can create and store null for an object-valued entry.
+        createdNull := refs.getOrCreate("empty", key -> null);
+        existingNull := refs.getOrCreate("empty", key -> new MapsShowcase());
+        println("kept null:", createdNull == null, existingNull == null, refs.hasKey("empty"));
+        // Expected: kept null: true true true
+
+        // If the factory throws an exception, no entry is added.
+        try {
+            cachedCities.getOrCreate("failed", key -> failCreation(key));
+        } catch Error error {
+            printerr("creation failed:", error);
+            println("failed key exists:", cachedCities.hasKey("failed"));
+        }
+        // stderr: creation failed: cannot create value for failed
+        // stdout: failed key exists: false
+
+        // entries returns a slice of pairs, each with key and value getters.
+        snapshotMap := map<string, int> {"foo": 123, "bar": 456};
+        []MapEntry<string, int> pairs = snapshotMap.entries;
+        entry := pairs[0];
+        println("entry:", entry.key, entry.value);
+        // The order is unspecified. Either foo or bar can come first.
+
+        // The snapshot is unaffected by changes to the source map, including clearing it.
+        snapshotMap["foo"] = 999;
+        snapshotMap.remove("bar");
+        snapshotMap.clear();
+        println("snapshot length:", pairs.length, snapshotMap.length);
+        // Expected: snapshot length: 2 0
+
+        total := 0;
+        for pair : pairs {
+            println("saved pair:", pair.key, pair.value);
+            total += pair.value;
+        }
+        println("snapshot total:", total);
+        // Expected: snapshot total: 579
+
+        // A pair exposes no setters, so its key and value cannot be replaced.
+        // entry.key = "changed";
+        // entry.value = 789;
+        // The slice itself is mutable. Replacing its elements leaves the map intact.
+        pairs[0] = new MapEntry<string, int>("local", 1);
+        println("map remains empty:", snapshotMap.empty);
+        // Expected: map remains empty: true
+
+        // The snapshot is shallow. An object value remains a shared reference.
+        item := new MapValue(10);
+        objectMap := map<string, MapValue> {"item": item};
+        objectPairs := objectMap.entries;
+        item.number = 20;
+        objectMap.clear();
+        println("shared entry:", objectPairs[0].value.number);
+        // Expected: shared entry: 20
+
+        // Iterating over pairs yields the same sum regardless of entry order.
+        stock := map<string, int> {"apples": 3, "bananas": 0, "pears": 5};
+        stockTotal := 0;
+        for name, quantity : stock {
+            println("stock item:", name, quantity);
+            stockTotal += quantity;
+        }
+        println("stock total:", stockTotal);
+        // Expected: stock total: 8. The stock item lines may appear in any order.
+
+        // To iterate over keys alone, use the regular slice returned by the keys getter.
+        // The direct form for name : stock also iterates over keys without an explicit snapshot slice.
+        visitedKeys := 0;
+        for name : stock.keys {
+            println("stock key:", name, stock[name]);
+            visitedKeys++;
+        }
+        println("visited keys:", visitedKeys);
+        // Expected: visited keys: 3
+
+        // Iterating over values alone retains duplicates and needs no keys.
+        ratings := map<string, int> {"first": 5, "second": 5, "third": 2};
+        ratingTotal := 0;
+        for rating : ratings.values {
+            ratingTotal += rating;
+        }
+        println("rating total:", ratingTotal);
+        // Expected: rating total: 12
+
+        // Sort the key slice for a reproducible output order.
+        orderedKeys := stock.keys.sorted();
+        for index, name : orderedKeys {
+            println("ordered stock:", index, name, stock[name]);
+        }
+        // Expected:
+        // ordered stock: 0 apples 3
+        // ordered stock: 1 bananas 0
+        // ordered stock: 2 pears 5
+
+        // continue skips entries, and break ends the search.
+        availableKinds := 0;
+        for name, quantity : stock {
+            if quantity == 0 {
+                continue;
+            }
+            availableKinds++;
+        }
+        foundAvailable := false;
+        for name, quantity : stock {
+            if quantity > 0 {
+                foundAvailable = true;
+                break;
+            }
+        }
+        println("available stock:", availableKinds, foundAvailable);
+        // Expected: available stock: 2 true
+        // Any matching entry may be encountered first.
+
+        // An empty map yields zero iterations, including when iterating over its entries snapshot.
+        emptyStock := map<string, int> {};
+        emptyVisits := 0;
+        for name, quantity : emptyStock {
+            emptyVisits++;
+        }
+        for pair : emptyStock.entries {
+            emptyVisits++;
+        }
+        println("empty visits:", emptyVisits);
+        // Expected: empty visits: 0
+
+        // A numeric loop variable holds a copy of the entry's value.
+        for name, quantity : stock {
+            quantity += 10;
+        }
+        println("local changes:", stock["apples"], stock["pears"]);
+        // Expected: local changes: 3 5
+
+        // As in Go, direct iteration visits entries in place and allows value updates.
+        // An entry that has yet to be visited is read with its current value.
+        for name, quantity : stock {
+            stock[name] = quantity + 10;
+        }
+        println("updated stock:", stock["apples"], stock["bananas"], stock["pears"]);
+        // Expected: updated stock: 13 10 15
+
+        // Transformation through entries uses the values captured in the snapshot.
+        prices := map<string, int> {"book": 20, "pen": 4};
+        oldPrices := prices.entries;
+        for pair : oldPrices {
+            prices[pair.key] = pair.value * 2;
+        }
+        println("new prices:", prices["book"], prices["pen"]);
+        // Expected: new prices: 40 8
+
+        // Filtering into a new map leaves the source entries intact.
+        selected := map<string, int> {};
+        for name, price : prices {
+            if price >= 10 {
+                selected[name] = price;
+            }
+        }
+        println("selected prices:", selected.length, selected["book"], prices.length);
+        // Expected: selected prices: 1 40 2
+
+        // As in Go, entries can be deleted during direct iteration over the map.
+        tasks := map<string, int> {"done": 0, "active": 2, "cancelled": -1};
+        removedTasks := 0;
+        for name, remaining : tasks {
+            if remaining <= 0 {
+                tasks.remove(name);
+                removedTasks++;
+            }
+        }
+        println("remaining tasks:", removedTasks, tasks.length, tasks["active"]);
+        // Expected: remaining tasks: 2 1 2
+
+        // Entries deleted before they are visited are skipped in subsequent iterations.
+        removable := map<string, int> {"first": 1, "second": 2, "third": 3};
+        removalVisits := 0;
+        for name, value : removable {
+            removalVisits++;
+            for otherName : removable.keys {
+                if otherName != name {
+                    removable.remove(otherName);
+                }
+            }
+        }
+        println("removed before visit:", removalVisits, removable.length);
+        // Expected: removed before visit: 1 1. Any key may remain.
+
+        // Clearing the map removes all entries that have yet to be visited.
+        clearable := map<string, int> {"foo": 1, "bar": 2};
+        clearVisits := 0;
+        for name, value : clearable {
+            clearVisits++;
+            clearable.clear();
+        }
+        println("cleared during traversal:", clearVisits, clearable.empty);
+        // Expected: cleared during traversal: 1 true
+
+        // As in Go, iteration may visit or skip a newly added entry.
+        // Add a single fixed key to avoid generating new keys indefinitely.
+        growing := map<string, int> {"foo": 1, "bar": 2};
+        growingVisits := 0;
+        for name, value : growing {
+            growing["extra"] = 3;
+            growingVisits++;
+        }
+        println("added during traversal:", growing.length, growingVisits == 2 || growingVisits == 3);
+        // Expected: added during traversal: 3 true
+        // Reassigning the map variable leaves the active iteration on the original map.
+
+        // Adding keys during snapshot iteration leaves the number of iterations unchanged.
+        originals := map<string, int> {"foo": 1, "bar": 2};
+        savedKeys := originals.keys;
+        for name : savedKeys {
+            originals["copy_" + name] = originals[name];
+        }
+        println("added copies:", savedKeys.length, originals.length, originals["copy_foo"], originals["copy_bar"]);
+        // Expected: added copies: 2 4 1 2
+
+        // Iteration over an existing entry snapshot continues even after clear.
+        savedOriginals := originals.entries;
+        originals.clear();
+        savedTotal := 0;
+        for pair : savedOriginals {
+            savedTotal += pair.value;
+        }
+        println("after clear traversal:", originals.empty, savedOriginals.length, savedTotal);
+        // Expected: after clear traversal: true 4 6
+
+        // A key snapshot stores only the keys. Lookups still return current values.
+        liveValues := map<string, int> {"foo": 1};
+        savedNames := liveValues.keys;
+        liveValues["foo"] = 9;
+        for name : savedNames {
+            println("current value:", name, liveValues[name]);
+        }
+        // Expected: current value: foo 9
+
+        // Object values remain references, so field changes are visible through the map.
+        counters := map<string, MapValue> {"first": new MapValue(1), "second": new MapValue(2)};
+        for counter : counters.values {
+            counter.number += 10;
+        }
+        println("object changes:", counters["first"].number, counters["second"].number);
+        // Expected: object changes: 11 12
+
+        // In a frequency map, a missing counter starts at zero.
+        words := []string{"red", "blue", "red", "green", "blue", "red"};
+        frequencies := map<string, int> {};
+        for word : words {
+            frequencies[word]++;
+        }
+        println("word counts:", frequencies["red"], frequencies["blue"], frequencies["green"]);
+        // Expected: word counts: 3 2 1
+
+        // When grouping into slices, store the new slice descriptor back in the map after push.
+        // This matters whenever the slice length or backing buffer changes, as it does outside a map.
+        numbers := []int{1, 2, 3, 4, 5};
+        buckets := map<string, []int>{};
+        for number : numbers {
+            bucketKey := number % 2 == 0 ? "even" : "odd";
+            bucket := buckets.getOrCreate(bucketKey, key -> []int{});
+            bucket.push(number);
+            buckets[bucketKey] = bucket;
+        }
+        println("group lengths:", buckets["even"].length, buckets["odd"].length);
+        println("group values:", buckets["even"][0], buckets["odd"][2]);
+        // Expected: group lengths: 2 3
+        // Expected: group values: 2 5
+
+        // equals compares the contents regardless of key insertion order.
+        expectedSettings := map<string, int> {"timeout": 30, "retries": 3};
+        actualSettings := map<string, int> {"retries": 3, "timeout": 30};
+        println("equal settings:", actualSettings.equals(expectedSettings));
+        // Expected: equal settings: true
+        actualSettings["timeout"] = 60;
+        println("changed settings:", actualSettings.equals(expectedSettings));
+        // Expected: changed settings: false
+        actualSettings["timeout"] = 30;
+        actualSettings["extra"] = 0;
+        println("extra key:", actualSettings.equals(expectedSettings));
+        // Expected: extra key: false
+
+        // Maps with different keys remain unequal even when missing keys yield zero values.
+        leftZero := map<string, int> {"left": 0};
+        rightZero := map<string, int> {"right": 0};
+        noCounts := map<string, int> {};
+        println("different zero keys:", leftZero.equals(rightZero));
+        println("missing zero key:", leftZero.equals(noCounts));
+        println("equal empty maps:", noCounts.equals(map<string, int> {}));
+        // Expected: different zero keys: false
+        // Expected: missing zero key: false
+        // Expected: equal empty maps: true
+
+        // Values are compared with ==. Object equality uses references.
+        sharedValue := new MapValue(10);
+        leftObjects := map<string, MapValue> {"item": sharedValue, "missing": null};
+        rightObjects := map<string, MapValue> {"missing": null, "item": sharedValue};
+        println("equal object references:", leftObjects.equals(rightObjects));
+        // Expected: equal object references: true
+        rightObjects["item"] = new MapValue(10);
+        println("different object references:", leftObjects.equals(rightObjects));
+        // Expected: different object references: false
+        // Some value types, such as slices, cannot be compared with ==.
+        // equals is currently unavailable for them, and deep comparison requires a separate API.
+
+        // removeIf passes the key and value to the predicate and deletes all matching entries.
+        // Predicate call order is unspecified. In this example, the predicate leaves the map intact.
+        remainingJobs := map<string, int> {"done": 0, "active": 2, "cancelled": 3};
+        sharedJobs := remainingJobs;
+        deletedJobs := remainingJobs.removeIf((name, remaining) -> name == "cancelled" || remaining <= 0);
+        println("removed by condition:", deletedJobs, remainingJobs.length, remainingJobs["active"]);
+        println("shared removals:", sharedJobs.hasKey("done"), sharedJobs.hasKey("cancelled"));
+        // Expected: removed by condition: 2 1 2
+        // Expected: shared removals: false false
+        println("nothing to remove:", remainingJobs.removeIf((name, remaining) -> remaining <= 0));
+        println("remove all:", remainingJobs.removeIf((name, remaining) -> true), remainingJobs.empty);
+        println("remove from empty:", remainingJobs.removeIf((name, remaining) -> true));
+        // Expected: nothing to remove: 0
+        // Expected: remove all: 1 true
+        // Expected: remove from empty: 0
+
+        // filtered copies matching keys and values to an independent map.
+        // When the predicate returns true, filtered keeps the entry and removeIf deletes it.
+        inventory := map<string, int> {"apples": 3, "bananas": 0, "pears": 5};
+        availableInventory := inventory.filtered((name, quantity) -> quantity > 0);
+        println("filtered inventory:", availableInventory.length, availableInventory.hasKey("bananas"), inventory.length);
+        // Expected: filtered inventory: 2 false 3
+        availableInventory["apples"] = 99;
+        availableInventory.remove("pears");
+        println("independent filter:", inventory["apples"], inventory.hasKey("pears"));
+        // Expected: independent filter: 3 true
+
+        // Filtering by key can keep an entry even when its value is zero.
+        onlyBananas := inventory.filtered((name, quantity) -> name == "bananas");
+        println("filter by key:", onlyBananas.length, onlyBananas.hasKey("bananas"), onlyBananas["bananas"]);
+        // Expected: filter by key: 1 true 0
+        unchangedInventory := inventory.filtered((name, quantity) -> true);
+        noInventory := inventory.filtered((name, quantity) -> false);
+        emptyFilteredAgain := noInventory.filtered((name, quantity) -> true);
+        println("filter boundaries:", unchangedInventory.equals(inventory), noInventory.empty, emptyFilteredAgain.empty);
+        // Expected: filter boundaries: true true true
+
+        // filtered makes a shallow copy of the entries and preserves their value references.
+        nullableItems := map<string, MapValue> {"item": sharedValue, "missing": null};
+        presentItems := nullableItems.filtered((name, value) -> value != null);
+        presentItems["item"].number = 20;
+        println("shared filtered value:", nullableItems["item"].number, presentItems.hasKey("missing"));
+        // Expected: shared filtered value: 20 false
+        presentItems.clear();
+        println("independent filtered records:", nullableItems.length, presentItems.empty);
+        // Expected: independent filtered records: 2 true
+
+        // Shared utilities are static methods on jo.Maps and jo.Slices.
+        // The Jo implementations are in natives/jo/Maps.jo and natives/jo/Slices.jo.
+        sourcePairs := []MapEntry<string, int>{
+            new MapEntry<string,
+            int>("foo", 1),
+            new MapEntry<string,
+            int>("bar", 2),
+            new MapEntry<string,
+            int>("foo", 3),
+        };
+        fromPairs := Maps.fromEntries(sourcePairs);
+        println("from entries:", fromPairs.length, fromPairs["foo"], fromPairs["bar"]);
+        // Expected: from entries: 2 3 2. The last value for a duplicate key wins.
+        sourcePairs[0] = new MapEntry<string, int>("local", 99);
+        println("independent entries:", fromPairs.hasKey("local"));
+        // Expected: independent entries: false
+
+        // Duplicate keys create one entry. defaultValue is passed by value.
+        initialCounts := Maps.fromKeys([]string{"foo", "bar", "foo"}, 0);
+        println("from keys:", initialCounts.length, initialCounts.hasKey("foo"), initialCounts["foo"]);
+        // Expected: from keys: 2 true 0
+
+        // The two slices are paired by index, with keys[i] mapped to values[i].
+        sourceKeys := []string{"foo", "bar", "foo"};
+        sourceValues := []int{123, 456, 789};
+        fromKeysAndValues := Maps.fromKeysAndValues(sourceKeys, sourceValues);
+        println("from slices:", fromKeysAndValues.length, fromKeysAndValues["foo"], fromKeysAndValues["bar"]);
+        // Expected: from slices: 2 789 456
+        sourceKeys[1] = "local";
+        sourceValues[2] = 999;
+        println("independent slices:", fromKeysAndValues.hasKey("local"), fromKeysAndValues["foo"]);
+        // Expected: independent slices: false 789
+        emptyFromSlices := Maps.fromKeysAndValues([]string{}, []int{});
+        println("empty slices:", emptyFromSlices.empty);
+        // Expected: empty slices: true
+
+        // A length mismatch is an error. Both slices must have the same length.
+        try {
+            Maps.fromKeysAndValues([]string{"foo", "bar"}, []int{123});
+        } catch error {
+            printerr("cannot build map:", error);
+        }
+        // stderr: cannot build map: keys and values must have the same length
+
+        // groupBy belongs to jo.Slices because its input is a slice.
+        // Elements within each group retain their order from the input slice.
+        groupedWords := Slices.groupBy(words, word -> word.length);
+        println("grouped words:", groupedWords[3].length, groupedWords[4].length, groupedWords[5].length);
+        println("group order:", groupedWords[4][0], groupedWords[5][0]);
+        // Expected: grouped words: 3 2 1
+        // Expected: group order: blue green
+    }
+
+    static string createCapital(string country) {
+        factoryCalls++;
+        if country == "England" {
+            return "London";
+        }
+        return "Unknown";
+    }
+
+    static string failCreation(string key) {
+        throw new Error("cannot create value for " + key);
+    }
+}

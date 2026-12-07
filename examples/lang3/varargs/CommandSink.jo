@@ -1,0 +1,5 @@
+package lang3.varargs;
+
+interface CommandSink {
+    submit(string command, string... args);
+}

@@ -1,0 +1,34 @@
+package lang3.qualified_names;
+
+class QualifiedNamesShowcase {
+    const lang3.classes.model.Player defaultPlayer = new lang3.classes.model.Player(0, "System");
+    static lang3.interfaces.Robot sharedRobot = new lang3.interfaces.Robot("Shared");
+
+    lang3.interfaces.Robot instanceRobot = new lang3.interfaces.Robot("Instance");
+    final lang3.classes.model.Player owner = new lang3.classes.model.Player(1, "Owner");
+
+    static demo() {
+        println("=== Fully qualified class names ===");
+
+        println("default player:", defaultPlayer.describe());
+        println("shared robot:", sharedRobot.label());
+
+        sample := new QualifiedNamesShowcase();
+        println("instance robot:", sample.instanceRobot.label());
+        println("owner:", sample.owner.describe());
+
+        lang3.interfaces.Robot robot = new lang3.interfaces.Robot("RX-1");
+        lang3.interfaces.Damageable target = robot;
+
+        if target instanceof lang3.interfaces.Damageable {
+            target.takeDamage(12);
+            println("target label:", target.label());
+            println("target health:", target.health());
+        }
+
+        lang3.classes.model.Player player = new lang3.classes.model.Player(7, "Mira");
+        println("player:", player.describe());
+
+        lang3.slices.SlicesShowcase.demo();
+    }
+}

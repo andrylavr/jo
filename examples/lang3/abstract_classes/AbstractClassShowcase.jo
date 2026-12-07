@@ -1,0 +1,21 @@
+package lang3.abstract_classes;
+
+import jo.Check;
+
+// The base method calls the concrete subclass implementation in both the native VM and WASM.
+class AbstractClassShowcase {
+    static demo() {
+        println("=== Abstract classes ===");
+
+        // A variable of the base type can hold an instance of a concrete subclass.
+        Shape shape = new Rectangle("panel", 3, 4);
+        Check.that(shape.area() == 12);
+        shape.describe();
+
+        // Error: abstract classes cannot be instantiated.
+        // shape = new Shape("unknown");
+
+        // A concrete subclass must implement area.
+        // A subclass that leaves area unimplemented must itself be declared abstract.
+    }
+}

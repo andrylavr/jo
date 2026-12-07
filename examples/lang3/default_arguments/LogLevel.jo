@@ -1,0 +1,22 @@
+package lang3.default_arguments;
+
+enum class LogLevel {
+    Debug,
+    Info,
+    Warn,
+    Error
+
+    string label() {
+        switch this {
+            case Debug:
+                return "debug";
+            case Info:
+                return "info";
+            case Warn:
+                return "warn";
+            case Error:
+                return "error";
+        }
+        return "unknown";
+    }
+}

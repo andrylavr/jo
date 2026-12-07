@@ -1,0 +1,51 @@
+package lang3.basics;
+
+import jo.Float32;
+import jo.Float64;
+
+class FloatFormats {
+    static demo() {
+        println("=== Float formats ===");
+
+        // Constant names follow Java conventions, including the spelling of NaN.
+        println("format32:", Float32.SIZE, Float32.BYTES, Float32.PRECISION, Float32.MIN_EXPONENT, Float32.MAX_EXPONENT);
+        println("format64:", Float64.SIZE, Float64.BYTES, Float64.PRECISION, Float64.MIN_EXPONENT, Float64.MAX_EXPONENT);
+
+        // MIN_VALUE is the smallest positive nonzero value. The most negative value is -MAX_VALUE.
+        println("limits32:", Float32.MIN_VALUE > 0, Float32.MIN_VALUE < Float32.MIN_NORMAL, Float32.isFinite(Float32.MAX_VALUE));
+        println("limits64:", Float64.MIN_VALUE > 0, Float64.MIN_VALUE < Float64.MIN_NORMAL, Float64.isFinite(Float64.MAX_VALUE));
+        println("normal32:", Float32.isNormal(Float32.MIN_NORMAL), Float32.isSubnormal(Float32.MIN_VALUE));
+        println("normal64:", Float64.isNormal(Float64.MIN_NORMAL), Float64.isSubnormal(Float64.MIN_VALUE));
+
+        println("special32:", Float32.isNaN(Float32.NaN), Float32.isInfinite(Float32.POSITIVE_INFINITY), Float32.isInfinite(Float32.NEGATIVE_INFINITY));
+        println("special64:", Float64.isNaN(Float64.NaN), Float64.isInfinite(Float64.POSITIVE_INFINITY), Float64.isInfinite(Float64.NEGATIVE_INFINITY));
+
+        // The class width determines the argument type and the integer result type.
+        float32 compact = 1.5;
+        float64 precise = 1.5;
+        bits32 := Float32.toBits(compact);
+        bits64 := Float64.toBits(precise);
+        println("bits:", bits32, bits64);
+        // Expected: bits: 1069547520 4609434218613702656
+        println("round trip:", Float32.fromBits(bits32) == compact, Float64.fromBits(bits64) == precise);
+
+        // The == operator treats signed zeros as equal. compare distinguishes their signs.
+        println("zero signs:", Float32.signBit(-0.0f), Float64.signBit(-0.0));
+        println("zero order:", Float32.compare(-0.0f, 0.0f), Float64.compare(-0.0, 0.0));
+        // Expected: zero order: -1 -1
+        println("nan order:", Float32.compare(Float32.NaN, Float32.NaN), Float64.compare(Float64.NaN, Float64.POSITIVE_INFINITY));
+        // Expected: nan order: 0 1
+
+        // toBits canonicalizes NaN. toRawBits preserves the available bit pattern.
+        payload64 := Float64.fromBits(0x7ff8000000000042i64);
+        println("raw nan64:", Float64.toRawBits(payload64) == 0x7ff8000000000042i64);
+        println("canonical nan64:", Float64.toBits(payload64) == 0x7ff8000000000000i64);
+        println("nan hash:", Float64.hashCode(payload64) == Float64.hashCode(Float64.NaN));
+
+        // Jo's ordinary casts follow different rules from saturating conversions.
+        println("clamped32:", Float32.toInt32(Float32.POSITIVE_INFINITY), Float32.toInt32(Float32.NEGATIVE_INFINITY), Float32.toInt32(Float32.NaN));
+        println("clamped64:", Float64.toInt64(Float64.POSITIVE_INFINITY), Float64.toInt64(Float64.NEGATIVE_INFINITY), Float64.toInt64(Float64.NaN));
+        // Expected: clamped32: 2147483647 -2147483648 0
+        // Expected: clamped64: 9223372036854775807 -9223372036854775808 0
+    }
+}

@@ -1,0 +1,19 @@
+package lang3.type_checks;
+
+class PotionItem implements Item {
+    string name;
+    int healing;
+
+    PotionItem(string name, int healing) {
+        this.name = name;
+        this.healing = healing;
+    }
+
+    string label() {
+        return name + " healing=" + healing;
+    }
+
+    int totalHealing(int bonus) {
+        return healing + bonus;
+    }
+}

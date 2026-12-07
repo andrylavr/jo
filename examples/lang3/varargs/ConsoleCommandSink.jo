@@ -1,0 +1,10 @@
+package lang3.varargs;
+
+class ConsoleCommandSink implements CommandSink {
+    submit(string command, string... args) {
+        println("command:", command, "args:", args.length);
+        for arg : args {
+            println("arg:", arg);
+        }
+    }
+}

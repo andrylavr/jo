@@ -1,0 +1,7 @@
+package lang3.errors;
+
+class InvalidConfigError extends ConfigError {
+    InvalidConfigError(string path) {
+        super("invalid file " + path);
+    }
+}

@@ -1,0 +1,28 @@
+package lang3.consts;
+
+class BuildConfig {
+    // A const declaration requires a value. Fields cannot use static final.
+    const string platformName = "jo-lang-sandbox";
+    const int defaultPort = 7777;
+    const string version = "0.3.0";
+
+    final string environment;
+    final int port;
+
+    BuildConfig(string environment, int port) {
+        // A final instance field can be initialized in the constructor.
+        this.environment = environment;
+        this.port = port;
+    }
+
+    static BuildConfig production() {
+        return new BuildConfig("production", defaultPort);
+    }
+
+    string summary() {
+        return "env=" + environment
+            + ", port=" + port
+            + ", platform=" + platformName
+            + ", version=" + version;
+    }
+}

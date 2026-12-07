@@ -1,0 +1,61 @@
+package lang3.classes.properties;
+
+class PropertyAccount {
+    private string storedName = "";
+    private int storedScore = 0;
+    private int updateCount = 0;
+    private string storedStatus = "new";
+
+    get string displayName() {
+        return storedName;
+    }
+
+    set displayName(string value) {
+        storedName = value.toUpperCase();
+        updateCount = updateCount + 1;
+    }
+
+    get int score() {
+        return storedScore;
+    }
+
+    set score(int value) {
+        if value < 0 {
+            storedScore = 0;
+            return;
+        }
+        storedScore = value;
+    }
+
+    get int updates() {
+        return updateCount;
+    }
+
+    get bool active() {
+        return score > 0;
+    }
+
+    get string status() {
+        return storedStatus;
+    }
+
+    private set status(string value) {
+        storedStatus = value.toLowerCase();
+    }
+
+    PropertyAccount(string name) {
+        // Writing the property calls set displayName(string value), even inside the constructor.
+        displayName = name;
+    }
+
+    resetScore() {
+        // Inside the class, the property uses the same syntax as a regular field.
+        score = 0;
+    }
+
+    activate() {
+        // A private setter restricts writes to the declaring class and lets all
+        // internal updates share the same normalization logic.
+        status = "ACTIVE";
+    }
+}

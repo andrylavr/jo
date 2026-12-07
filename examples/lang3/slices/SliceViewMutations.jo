@@ -1,0 +1,31 @@
+package lang3.slices;
+
+class SliceViewMutations {
+    static demo() {
+        println("=== Slice view mutations ===");
+
+        nums := []int{10, 20, 30, 40, 50};
+        part := nums[1:4];
+
+        part.reverse();
+        println("nums after part.reverse =", nums);
+
+        removed := part.remove(1);
+        println("removed from part =", removed);
+        println("part after remove =", part);
+        println("nums after part.remove =", nums);
+
+        part.insert(1, 99);
+        println("part after insert =", part);
+        println("nums after part.insert =", nums);
+
+        limited := nums[1:4:4];
+        limited.insert(1, 777);
+        println("limited after insert =", limited);
+        println("nums after limited insert =", nums);
+
+        limited.push(888);
+        println("limited after push =", limited);
+        println("nums after limited push =", nums);
+    }
+}

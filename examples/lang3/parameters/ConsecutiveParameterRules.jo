@@ -1,0 +1,73 @@
+package lang3.parameters;
+
+class ConsecutiveParameterRules {
+    static demo() {
+        println("=== Consecutive parameters ===");
+
+        // These signatures illustrate the chosen syntax. The type applies to the parameters on its right
+        // up to the next explicitly typed parameter.
+        println("add:", add(20, 22));
+        println("clamp low:", clamp(-5, 0, 100));
+        println("clamp high:", clamp(250, 0, 100));
+        println("span:", spanLabel("alpha", "omega"));
+        println("rect:", rectLabel(10, 20, 640, 480, "px"));
+        println("varargs:", joinLabel("/", "usr", "local", "bin"));
+        println("retry:", retryWindow());
+        println("retry custom:", retryWindow(5, 100, 1000));
+        println("retry sum:", goodDefaultThenConsecutive());
+    }
+
+    static int add(int left, right) {
+        return left + right;
+    }
+
+    static int clamp(int value, min, max) {
+        if value < min {
+            return min;
+        }
+
+        if value > max {
+            return max;
+        }
+
+        return value;
+    }
+
+    static string spanLabel(string start, end) {
+        return start + ".." + end;
+    }
+
+    static string rectLabel(int x, y, int width, height, string unit) {
+        return "pos=" + x + "," + y + " size=" + width + "x" + height + unit;
+    }
+
+    static string joinLabel(string separator, part, string... rest) {
+        label := part;
+
+        for value : rest {
+            label = label + separator + value;
+        }
+
+        return label;
+    }
+
+    static string retryWindow(int attempts = 3, int minDelayMs = 100, maxDelayMs = 1000) {
+        return "attempts=" + attempts + " delay=" + minDelayMs + ".." + maxDelayMs;
+    }
+
+    // BAD: The first parameter in a group must have an explicit type.
+    // static int badMissingLeadingType(left, int right) {
+    //     return left + right;
+    // }
+
+    // BAD: A varargs parameter must come last. The `...` marker is never inherited.
+    // static string badVarargs(string... first, rest) {
+    //     return rest;
+    // }
+
+    // GOOD: Once a parameter has a default, every following parameter must also have one.
+    // A new parameter group starts with an explicit type that the following parameters can inherit.
+    static int goodDefaultThenConsecutive(int attempts = 3, int minDelayMs = 100, maxDelayMs = 1000) {
+        return attempts + minDelayMs + maxDelayMs;
+    }
+}

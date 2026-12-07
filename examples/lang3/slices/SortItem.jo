@@ -1,0 +1,11 @@
+package lang3.slices;
+
+class SortItem {
+    int key;
+    string label;
+
+    SortItem(int key, string label) {
+        this.key = key;
+        this.label = label;
+    }
+}

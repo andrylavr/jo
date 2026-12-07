@@ -1,0 +1,74 @@
+package lang3.control;
+
+class IfElseRules {
+    static demo() {
+        println("=== If / else rules ===");
+
+        printPassStatus(72);
+        printPassStatus(45);
+
+        printGrade(96);
+        printGrade(84);
+        printGrade(73);
+        printGrade(61);
+
+        printParsedScore("88");
+        printParsedScore("-1");
+
+        examplesForDiagnostics();
+    }
+
+    static printPassStatus(int score) {
+        if score >= 60 {
+            println("pass:", score);
+        } else {
+            println("fail:", score);
+        }
+    }
+
+    static printGrade(int score) {
+        if score >= 90 {
+            println("grade A:", score);
+        } else if score >= 80 {
+            println("grade B:", score);
+        } else if score >= 70 {
+            println("grade C:", score);
+        } else {
+            println("grade D:", score);
+        }
+    }
+
+    static printParsedScore(string text) {
+        // Use a regular local declaration before if. The Go-style form
+        // `if value := parse(); value > 0` is unsupported.
+        value := parseScore(text);
+
+        if value > 0 {
+            println("parsed positive score:", value);
+        } else {
+            println("parsed non-positive score:", value);
+        }
+    }
+
+    static int parseScore(string text) {
+        if text == "88" {
+            return 88;
+        }
+
+        return -1;
+    }
+
+    static examplesForDiagnostics() {
+        // BAD: Go-style short statements are unsupported in if.
+        // if value := parseScore("88"); value > 0 {
+        //     println(value);
+        // }
+
+        // BAD: Use else if. There is no separate `elseif` keyword.
+        // if score >= 90 {
+        //     println("A");
+        // } elseif score >= 80 {
+        //     println("B");
+        // }
+    }
+}

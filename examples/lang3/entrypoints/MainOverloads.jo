@@ -1,0 +1,17 @@
+package lang3.entrypoints;
+
+class MainOverloads {
+    static demo([]string args) {
+        println("=== Main overloads ===");
+
+        // `jo run lang3.entrypoints.MainNoArgs` can invoke main() without arguments.
+        MainNoArgs.main();
+
+        // `jo run lang3.entrypoints.MainWithArgs` can invoke main([]string args).
+        MainWithArgs.main(args);
+
+        // `jo run lang3.entrypoints.MainWithExitCode` can invoke main([]string args) and return its exit code.
+        exitCode := MainWithExitCode.main(args);
+        println("exit code:", exitCode);
+    }
+}

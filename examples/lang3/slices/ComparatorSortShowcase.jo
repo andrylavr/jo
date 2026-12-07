@@ -1,0 +1,48 @@
+package lang3.slices;
+
+import jo.Check;
+import jo.Slices;
+
+class ComparatorSortShowcase {
+    public static main() {
+        Slices.Comparator<SortItem> byKey = (left, right) -> {
+            return left.key < right.key ? -1 : (left.key > right.key ? 1 : 0);
+        };
+        items := []SortItem{new SortItem(2, "a"), new SortItem(1, "b"), new SortItem(2, "c"), new SortItem(1, "d"), new SortItem(3, "e")};
+        original := items.clone();
+        sorted := Slices.sorted(items, byKey);
+        Check.that(items[0] == original[0] && items[1] == original[1], "sorted preserves source order");
+        Check.that(sorted[0].label == "b" && sorted[1].label == "d" && sorted[2].label == "a" && sorted[3].label == "c" && sorted[4].label == "e", "stable object comparator");
+        view := items[1:4];
+        Slices.sort(view, byKey);
+        Check.that(items[0] == original[0] && items[4] == original[4] && items[1].label == "b" && items[2].label == "d" && items[3].label == "c", "subslice modifies shared storage only within view");
+        Slices.Comparator<int> descending = (left, right) -> {
+            return left > right ? -1 : (left < right ? 1 : 0);
+        };
+        numbers := []int{1, 5, 3, 5, -2, 0};
+        Slices.sort(numbers, descending);
+        Check.that(numbers[0] == 5 && numbers[1] == 5 && numbers[2] == 3 && numbers[5] == -2, "descending comparator");
+        Slices.sort([]int{}, descending);
+        Slices.sort([]int{7}, descending);
+        // Odd lengths and partial blocks in the final merge pass.
+        for count : 0..32 {
+            input := []SortItem{};
+            for index := 0; index < count; index++ {
+                input.push(new SortItem((count - index) % 4, "item"));
+            }
+            before := input.clone();
+            Slices.sort(input, byKey);
+            for index, item : input {
+                Check.that(before.hasValue(item), "object identity preserved");
+                if index > 0 {
+                    previous := input[index - 1];
+                    Check.that(previous.key <= item.key, "ascending order");
+                    if previous.key == item.key {
+                        Check.that(before.indexOf(previous) < before.indexOf(item), "stable ties across merge passes");
+                    }
+                }
+            }
+        }
+        println("stable comparator sorting passed");
+    }
+}

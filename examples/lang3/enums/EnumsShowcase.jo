@@ -1,0 +1,82 @@
+package lang3.enums;
+
+public class EnumsShowcase {
+    public static demo() {
+        println("=== WeaponType meta ===");
+        println("names:", WeaponType.names);
+        println("length:", WeaponType.length);
+        println("min:", WeaponType.min.label(), "max:", WeaponType.max.label());
+        println("iterate via values:");
+        for weapon : WeaponType.values {
+            println(" -", weapon.name, "=>", weapon.label(), "(order:", weapon.order, ", role:", weapon.role(), ", raw:", weapon.value, ")");
+        }
+
+        println("=== WeaponType rotation ===");
+
+        WeaponType equipped = WeaponType.Sword;
+        describeWeapon(equipped);
+        equipped = cycleWeapon(equipped);
+        describeWeapon(equipped);
+        equipped = cycleWeapon(equipped);
+        describeWeapon(equipped);
+
+        println("=== ArmorTier numeric order ===");
+        printArmorFacts(ArmorTier.Cloth);
+        printArmorFacts(ArmorTier.Leather);
+        printArmorFacts(ArmorTier.Plate);
+        println("ArmorTier names:", ArmorTier.names);
+        println("ArmorTier length:", ArmorTier.length, "min order:", ArmorTier.min.order, "max order:", ArmorTier.max.order);
+        println("=== ArmorTier sparse members ===");
+        printArmorFacts(ArmorTier.Reinforced);
+        printArmorFacts(ArmorTier.SomeValue);
+
+        println("=== ElementType keys ===");
+        println("ElementType names:", ElementType.names, "length:", ElementType.length);
+        println("ElementType min:", ElementType.min.label(), "max:", ElementType.max.label());
+        for elem : ElementType.values {
+            println(" ->", elem.name, "=", elem.label(), "(order:", elem.order, ", raw:", elem.value, ")");
+        }
+        printElementKey(ElementType.Fire);
+        printElementKey(ElementType.Ice);
+        printElementKey(ElementType.Arcane);
+
+        println("=== Switch over WeaponType ===");
+        WeaponType queued = WeaponType.Bow;
+        switchWeapon(queued);
+    }
+
+    static describeWeapon(WeaponType weapon) {
+        println("equipped weapon:", weapon.label(), "role:", weapon.role());
+    }
+
+    static WeaponType cycleWeapon(WeaponType weapon) {
+        if weapon == WeaponType.Sword {
+            return WeaponType.Bow;
+        }
+        if weapon == WeaponType.Bow {
+            return WeaponType.Staff;
+        }
+        return WeaponType.Sword;
+    }
+
+    static printArmorFacts(ArmorTier tier) {
+        println("armor tier:", tier.label(), "rank:", tier.rank(), "order:", tier.order, "raw:", tier.value);
+    }
+
+    static printElementKey(ElementType element) {
+        println("element raw value:", element.value, "label:", element.label());
+    }
+
+    static switchWeapon(WeaponType weapon) {
+        switch weapon {
+            case WeaponType.Sword:
+                println("switch -> Sword, prefer melee buffs");
+            case WeaponType.Bow:
+                println("switch -> Bow, reserve arrows");
+            case WeaponType.Staff:
+                println("switch -> Staff, focus mana regen");
+            default:
+                println("switch -> unknown weapon");
+        }
+    }
+}

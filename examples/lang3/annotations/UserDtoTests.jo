@@ -1,0 +1,9 @@
+package lang3.annotations;
+
+class UserDtoTests {
+    @Test
+    static describeIncludesId() {
+        user := new UserDto(7, "Nova");
+        println("test describe:", user.describe());
+    }
+}

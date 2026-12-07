@@ -1,0 +1,37 @@
+package lang3.object_literals;
+
+class WindowOptions {
+    // A field with no modifier is publicly readable and writable only by its declaring class.
+    // An object literal T { ... } can set only public fields,
+    // which prevents the initializer from bypassing access controls.
+    string internalName = "window";
+
+    public string title = "Untitled";
+    public int width = 800;
+    public int height = 600;
+    public bool fullscreen;
+    public ThemeOptions theme;
+
+    private int revision = 1;
+
+    WindowOptions() {
+        // An object literal skips the constructor, so objects created
+        // with WindowOptions { ... } should never receive this value.
+        revision = 99;
+    }
+
+    string describe() {
+        return internalName + ":" + title
+            + " " + width + "x" + height
+            + " fullscreen=" + fullscreen
+            + " theme=" + themeName()
+            + " revision=" + revision;
+    }
+
+    string themeName() {
+        if theme == null {
+            return "default";
+        }
+        return theme.name;
+    }
+}

@@ -1,0 +1,51 @@
+package lang3.classes.access;
+
+class AccessExample {
+    // A field with no modifier is publicly readable, and only its declaring class can write it.
+    int defaultScore = 10;
+
+    // A public field can be read and written from outside the class.
+    public int publicScore = 20;
+
+    // A private field is accessible only within its declaring class.
+    private int privateScore = 30;
+
+    // A protected field is accessible to its declaring class and its subclasses.
+    protected int protectedScore = 40;
+
+    AccessExample(int defaultScore) {
+        // The constructor can write a field with no modifier because it belongs to the declaring class.
+        this.defaultScore = defaultScore;
+    }
+
+    bumpInsideClass() {
+        // A class can read and write all its own fields.
+        this.defaultScore += 1;
+        this.publicScore += 1;
+        this.privateScore += 1;
+        this.protectedScore += 1;
+    }
+
+    protected boostProtectedScore(int value) {
+        // A protected method is accessible to its declaring class and its subclasses.
+        protectedScore += value;
+    }
+
+    protected trimProtectedScore(int value) {
+        protectedScore -= value;
+        if protectedScore < 0 {
+            protectedScore = 0;
+        }
+    }
+
+    int privateValueForDemo() {
+        return this.privateScore;
+    }
+
+    string describe() {
+        return "default=" + this.defaultScore
+            + ", public=" + this.publicScore
+            + ", private=" + this.privateScore
+            + ", protected=" + this.protectedScore;
+    }
+}

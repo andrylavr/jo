@@ -1,0 +1,22 @@
+package lang3.consts;
+
+class ConstRules {
+    static demo() {
+        println("=== Const and final fields ===");
+
+        local := new BuildConfig("local", 9090);
+        prod := BuildConfig.production();
+
+        println(local.summary());
+        println(prod.summary());
+
+        println("platform:", BuildConfig.platformName);
+        println("default port:", BuildConfig.defaultPort);
+
+        // A final instance field cannot be reassigned after initialization.
+        // local.port = 80;
+
+        // A const belongs to the class and cannot be reassigned either.
+        // BuildConfig.version = "1.0.0";
+    }
+}

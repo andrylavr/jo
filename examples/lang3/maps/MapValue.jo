@@ -1,0 +1,10 @@
+package lang3.maps;
+
+// Changes to the object are visible through the reference stored in the entries snapshot.
+class MapValue {
+    public int number;
+
+    MapValue(int number) {
+        this.number = number;
+    }
+}

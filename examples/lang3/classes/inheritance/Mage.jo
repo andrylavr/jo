@@ -1,0 +1,22 @@
+package lang3.classes.inheritance;
+
+class Mage extends CombatCharacter {
+    int mana;
+
+    Mage(string name, int mana) {
+        super(name);
+        this.mana = mana;
+        power = 12;
+    }
+
+    attack(CombatCharacter target) {
+        println(name, "casts a bolt");
+        mana -= 5;
+        super.attack(target);
+    }
+
+    castShield() {
+        println(name, "refreshes shield");
+        restore(4);
+    }
+}

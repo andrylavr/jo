@@ -1,0 +1,25 @@
+package lang3.classes.inheritance;
+
+class InheritanceRules {
+    static demo() {
+        println("=== Inheritance ===");
+
+        warrior := new Warrior("Stone");
+        mage := new Mage("Ivy", 80);
+
+        // Both values can be passed wherever the base type is expected.
+        duel(warrior, mage);
+        duel(mage, warrior);
+
+        warrior.guard();
+        mage.castShield();
+
+        println(warrior.state());
+        println(mage.state());
+    }
+
+    static duel(CombatCharacter attacker, CombatCharacter target) {
+        // If the subclass overrides the method, the call dispatches to the subclass implementation.
+        attacker.attack(target);
+    }
+}

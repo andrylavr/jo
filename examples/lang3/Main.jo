@@ -1,0 +1,78 @@
+package lang3;
+
+import lang3.abstract_classes.AbstractClassShowcase;
+import lang3.annotations.AnnotationShowcase;
+import lang3.basics.FloatFormats;
+import lang3.basics.PrimitiveLiterals;
+import lang3.basics.ZeroValues;
+import lang3.classes.access.AccessRules;
+import lang3.classes.inheritance.InheritanceRules;
+import lang3.classes.model.ClassModel;
+import lang3.classes.properties.PropertyRules;
+import lang3.consts.ConstRules;
+import lang3.control.ForLoop;
+import lang3.control.IfElseRules;
+import lang3.control.SwitchRules;
+import lang3.default_arguments.DefaultArgumentShowcase;
+import lang3.entrypoints.MainOverloads;
+import lang3.enums.EnumsShowcase;
+import lang3.errors.ExceptionRules;
+import lang3.expressions.ExpressionRules;
+import lang3.generics.GenericsShowcase;
+import lang3.interfaces.InterfaceShowcase;
+import lang3.maps.MapsShowcase;
+import lang3.match_expressions.MatchExpressionShowcase;
+import lang3.null_safety.NullSafetyShowcase;
+import lang3.object_literals.ObjectLiteralShowcase;
+import lang3.parameters.ConsecutiveParameterRules;
+import lang3.slices.NestedSlices;
+import lang3.slices.SliceAliasing;
+import lang3.slices.SliceCapacity;
+import lang3.slices.SliceViewMutations;
+import lang3.slices.SlicesShowcase;
+import lang3.static_initializers.StaticInitializerShowcase;
+import lang3.type_checks.TypeCheckShowcase;
+import lang3.type_checks.TypeConversionRules;
+import lang3.varargs.VarargsShowcase;
+
+class Main {
+    static main([]string args) {
+        println("=== Lang3 Syntax Lab ===");
+
+        AbstractClassShowcase.demo();
+        AnnotationShowcase.demo();
+        PrimitiveLiterals.demo();
+        FloatFormats.demo();
+        ZeroValues.demo();
+        SlicesShowcase.demo();
+        SliceAliasing.demo();
+        SliceCapacity.demo();
+        SliceViewMutations.demo();
+        NestedSlices.demo();
+        ForLoop.demo();
+        IfElseRules.demo();
+        SwitchRules.demo();
+        ConstRules.demo();
+        DefaultArgumentShowcase.demo();
+        MainOverloads.demo(args);
+        ExceptionRules.demo();
+        ExpressionRules.demo();
+        ClassModel.demo();
+        AccessRules.demo();
+        InheritanceRules.demo();
+        PropertyRules.demo();
+        InterfaceShowcase.demo();
+        GenericsShowcase.demo();
+        EnumsShowcase.demo();
+        MatchExpressionShowcase.demo();
+        NullSafetyShowcase.demo();
+        ObjectLiteralShowcase.demo();
+        ConsecutiveParameterRules.demo();
+        lang3.qualified_names.QualifiedNamesShowcase.demo();
+        TypeCheckShowcase.demo();
+        TypeConversionRules.demo();
+        MapsShowcase.demo();
+        StaticInitializerShowcase.demo();
+        VarargsShowcase.demo();
+    }
+}

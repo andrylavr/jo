@@ -1,0 +1,83 @@
+package lang3.type_checks;
+
+class TypeCheckShowcase {
+    static demo() {
+        println("=== Type checks ===");
+
+        []Item items = []Item{
+            new WeaponItem("sword", 12),
+            new PotionItem("small potion", 8),
+            new WeaponItem("axe", 18),
+        };
+
+        for item : items {
+            printItem(item);
+        }
+
+        for item : items {
+            printItemShort(item);
+        }
+
+        Item maybeWeapon = items[0];
+        Item maybePotion = items[1];
+
+        println("maybeWeapon instanceof WeaponItem =", maybeWeapon instanceof WeaponItem);
+        println("maybeWeapon instanceof PotionItem =", maybeWeapon instanceof PotionItem);
+        println("maybePotion instanceof PotionItem =", maybePotion instanceof PotionItem);
+
+        // instanceof checks the runtime type of a value.
+        // After the check, use an explicit cast with the common Type(value) syntax.
+        if maybeWeapon instanceof WeaponItem {
+            WeaponItem weapon = WeaponItem(maybeWeapon);
+            println("weapon total damage:", weapon.totalDamage(3));
+        }
+
+        if maybePotion instanceof PotionItem {
+            PotionItem potion = PotionItem(maybePotion);
+            println("potion total healing:", potion.totalHealing(2));
+        }
+
+        // The short form, as in modern Java, checks the type and declares
+        // a local variable of that type in the true branch.
+        if maybeWeapon instanceof WeaponItem weapon {
+            println("short cast weapon damage:", weapon.totalDamage(5));
+        }
+
+        if maybePotion instanceof PotionItem potion {
+            println("short cast potion healing:", potion.totalHealing(4));
+        }
+
+        // Without a prior instanceof check, this invalid cast should fail at runtime.
+        // WeaponItem broken = WeaponItem(maybePotion);
+    }
+
+    static printItem(Item item) {
+        if item instanceof WeaponItem {
+            WeaponItem weapon = WeaponItem(item);
+            println("weapon:", weapon.label());
+            return;
+        }
+
+        if item instanceof PotionItem {
+            PotionItem potion = PotionItem(item);
+            println("potion:", potion.label());
+            return;
+        }
+
+        println("unknown item:", item.label());
+    }
+
+    static printItemShort(Item item) {
+        if item instanceof WeaponItem weapon {
+            println("short weapon:", weapon.label());
+            return;
+        }
+
+        if item instanceof PotionItem potion {
+            println("short potion:", potion.label());
+            return;
+        }
+
+        println("short unknown item:", item.label());
+    }
+}

@@ -1,0 +1,30 @@
+package lang3.interfaces;
+
+class InterfaceState {
+    final string sampleTag = "interfaces-demo";
+    final int baseHp = 75;
+
+    Damageable standbyTarget = null;
+    int runCounter = 0;
+
+    tickRun() {
+        this.runCounter++;
+    }
+
+    ensureStandbyTarget() {
+        if this.standbyTarget == null {
+            this.standbyTarget = new TrainingDummy();
+        }
+    }
+
+    loadStandby(Damageable target) {
+        this.standbyTarget = target;
+    }
+
+    printStats() {
+        println("interface runs:", this.runCounter, "tag:", this.sampleTag);
+        if this.standbyTarget != null {
+            println("standby target:", this.standbyTarget.label(), "baseline hp", this.baseHp);
+        }
+    }
+}

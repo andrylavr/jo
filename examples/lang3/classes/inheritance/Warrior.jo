@@ -1,0 +1,19 @@
+package lang3.classes.inheritance;
+
+class Warrior extends CombatCharacter {
+    Warrior(string name) {
+        super(name);
+        power = 18;
+    }
+
+    attack(CombatCharacter target) {
+        // A subclass method can extend behavior and call the base class implementation.
+        println(name, "swings an axe");
+        super.attack(target);
+    }
+
+    guard() {
+        println(name, "raises shield");
+        restore(6);
+    }
+}

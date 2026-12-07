@@ -1,0 +1,17 @@
+package lang3.generics;
+
+class GenericBox<T> {
+    private T value;
+
+    GenericBox(T initial) {
+        this.value = initial;
+    }
+
+    set(T next) {
+        this.value = next;
+    }
+
+    T get() {
+        return this.value;
+    }
+}

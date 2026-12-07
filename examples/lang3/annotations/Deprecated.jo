@@ -1,0 +1,5 @@
+package lang3.annotations;
+
+class Deprecated extends Annotation {
+    Deprecated(string message = "");
+}

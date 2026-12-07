@@ -1,0 +1,16 @@
+package lang3.annotations;
+
+@Serializable
+class UserDto {
+    int id;
+    string name;
+
+    UserDto(int id, string name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    string describe() {
+        return "#" + id + " " + name;
+    }
+}

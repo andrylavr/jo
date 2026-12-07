@@ -1,0 +1,24 @@
+package lang3.interfaces;
+
+class GuardRobot extends NamedActor implements Damageable {
+    private int hitPoints = 120;
+
+    GuardRobot(string name) {
+        super(name);
+    }
+
+    string label() {
+        return baseLabel() + " [guard]";
+    }
+
+    takeDamage(int value) {
+        hitPoints -= value;
+        if hitPoints < 0 {
+            hitPoints = 0;
+        }
+    }
+
+    int health() {
+        return hitPoints;
+    }
+}

@@ -1,0 +1,29 @@
+package lang3.enums;
+
+public enum class ArmorTier {
+    Cloth = 1,
+    Leather,
+    Plate,
+    Reinforced = 50,
+    SomeValue = 200
+
+    int rank() {
+        return this.value;
+    }
+
+    string label() {
+        switch this {
+            case Cloth:
+                return "Cloth";
+            case Leather:
+                return "Leather";
+            case Plate:
+                return "Plate";
+            case Reinforced:
+                return "Reinforced";
+            case SomeValue:
+                return "SomeValue";
+        }
+        return "Unknown";
+    }
+}

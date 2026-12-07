@@ -1,0 +1,43 @@
+package lang3.annotations;
+
+class AnnotationShowcase {
+    static demo() {
+        println("=== Annotations ===");
+
+        user := UserController.getUser(42);
+        println("user:", user.describe());
+
+        UserDtoTests.describeIncludesId();
+        created := UserController.createUser(new UserDto(43, "Nova"));
+        println("created user:", created.describe());
+
+        materialOptions := Material.Options {
+            color: 0x3366cc,
+            wireframe: false,
+        };
+        println("native material options:", materialOptions.color, materialOptions.wireframe);
+
+        // Initially, annotations serve as metadata for the compiler, tooling, and backends.
+        // An annotation is declared as a subclass of Annotation. Applying @Serializable
+        // creates no object and calls no constructor at runtime.
+        // A custom annotation alone executes no code and has no effect on runtime behavior.
+        // A serializer or code generator can read @Serializable.
+        // A test runner can read @Test.
+        // A web framework can read @Route.
+
+        // The constructor form works well for short annotations:
+        // @Module("three")
+        // @Deprecated("use getUser(int id)")
+
+        // The object literal form works well for configuration annotations with defaults:
+        // @Route {
+        //     path: "/users/:id",
+        // }
+
+        // Annotations recognized by the compiler can affect backend-specific lowering.
+        // @Module("three") from js.annotations.Module describes an external JS module.
+        // The browser's WASM VM loads the module and binds its named exports.
+        // @js.annotations.JSObject provides typed access to the resulting JS object.
+        // Options above is a regular Jo literal. JS literal creation is pending implementation.
+    }
+}

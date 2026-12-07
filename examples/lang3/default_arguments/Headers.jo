@@ -1,0 +1,21 @@
+package lang3.default_arguments;
+
+class Headers {
+    string value;
+
+    Headers(string value) {
+        this.value = value;
+    }
+
+    static Headers empty() {
+        return new Headers("none");
+    }
+
+    static Headers json() {
+        return new Headers("content-type=application/json");
+    }
+
+    string describe() {
+        return value;
+    }
+}

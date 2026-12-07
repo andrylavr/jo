@@ -1,0 +1,21 @@
+package lang3.time;
+
+import jo.Check;
+import jo.Float64;
+import jo.time.Clock;
+
+class MonotonicClockShowcase {
+    public static main() {
+        first := Clock.monotonicSeconds();
+        Check.that(Float64.isFinite(first) && first >= 0, "finite monotonic clock");
+        previous := first;
+        for index : 0..99 {
+            current := Clock.monotonicSeconds();
+            Check.that(current >= previous, "monotonic clock does not move backwards");
+            previous = current;
+        }
+        // Equal readings are valid because clock resolution depends on the platform.
+        Check.that(previous - first >= 0, "elapsed interval in seconds");
+        println("monotonic clock checks passed");
+    }
+}

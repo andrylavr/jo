@@ -1,0 +1,42 @@
+package lang3.varargs;
+
+class VarargsPrinter {
+    log(LogLevel level, string... messages) {
+        println("log level:", level.name, "messages:", messages.length);
+        for message : messages {
+            println("log:", message);
+        }
+    }
+
+    string join(string separator, string... parts) {
+        if parts.empty {
+            return "";
+        }
+
+        result := parts.first;
+        for int i = 1; i < parts.length; i++ {
+            result = result + separator + parts[i];
+        }
+        return result;
+    }
+
+    int sum(int... values) {
+        total := 0;
+        for value : values {
+            total += value;
+        }
+        return total;
+    }
+
+    <T> printAll(string label, T... values) {
+        println(label, "count:", values.length);
+        for value : values {
+            println("value:", value);
+        }
+    }
+
+    forward(LogLevel level, []string messages) {
+        // `slice...` spreads an existing slice into a varargs call.
+        log(level, messages...);
+    }
+}

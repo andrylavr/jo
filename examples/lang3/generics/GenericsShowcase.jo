@@ -1,0 +1,67 @@
+package lang3.generics;
+
+import jo.Check;
+import lang3.interfaces.Damageable;
+import lang3.interfaces.Robot;
+
+class GenericsShowcase {
+    static demo() {
+        println("=== Generics showcase ===");
+
+        state := new GenericsState();
+        state.tickRun();
+        state.ensureTarget();
+        state.printStats();
+
+        GenericBox<int> healthBox = new GenericBox<int>(100);
+        println("health box:", healthBox.get());
+        healthBox.set(120);
+        println("after boost:", healthBox.get());
+
+        GenericBox<string> statusBox = new GenericBox<string>("idle");
+        println("status box:", statusBox.get());
+        statusBox.set("active");
+        println("after swap:", statusBox.get());
+
+        Pair<string, int> stageScore = new Pair<string, int>("stage", 3);
+        println("pair describe:", stageScore.describe());
+
+        Pair<string, string> labelPair = new Pair<string, string>("alpha", "beta");
+        println("label pair:", labelPair.describe());
+
+        Robot sparBot = new Robot("Orion");
+        GenericBox<Damageable> targetBox = new GenericBox<Damageable>(sparBot);
+        println("boxed target:", targetBox.get().label());
+
+        Robot fallbackBot = new Robot("Echo");
+        // The constraint is checked for the class and when inferring T for the method.
+        bounded := new TargetBox<Robot>(sparBot);
+        Check.that(bounded.label() == sparBot.label(), "bounded generic class");
+        Check.that(targetLabel(sparBot) == sparBot.label(), "inferred generic bound");
+        Check.that(targetLabel<Damageable>(sparBot) == sparBot.label(), "explicit generic bound");
+        // new TargetBox<string>("text") is invalid because string does not implement Damageable.
+        println("selected robot:", selectPreferred(sparBot, fallbackBot).label());
+        println("selected string:", selectPreferred("primary", "backup"));
+
+        describePair(stageScore);
+        describePair(labelPair);
+
+        state.assignTarget(new Robot("Sigma"));
+        state.printStats();
+    }
+
+    static <T> T selectPreferred(T primary, T fallback) {
+        if primary != null {
+            return primary;
+        }
+        return fallback;
+    }
+
+    static <T extends Damageable> string targetLabel(T target) {
+        return target.label();
+    }
+
+    static <L, R> describePair(Pair<L, R> pair) {
+        println("generic describe ->", pair.left(), "/", pair.right());
+    }
+}

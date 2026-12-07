@@ -1,0 +1,156 @@
+package lang3.expressions;
+
+class ExpressionRules {
+    static demo() {
+        println("=== Expression rules ===");
+
+        comparisons();
+        logicalPrecedence();
+        arithmeticPrecedence();
+        bitwiseOperators();
+        compoundAssignments();
+    }
+
+    static comparisons() {
+        println("-- comparisons --");
+
+        int hp = 75;
+        int armor = 20;
+        string mode = "active";
+
+        expect("hp != armor", (hp != armor));
+        expect("hp > armor", (hp > armor));
+        expect("hp >= 75", (hp >= 75));
+        expect("armor < hp", (armor < hp));
+        expect("armor <= 20", (armor <= 20));
+        expect("mode == active", (mode == "active"));
+        expect("mode != archived", (mode != "archived"));
+    }
+
+    static logicalPrecedence() {
+        println("-- logical precedence --");
+
+        bool ready = true;
+        bool locked = false;
+        bool admin = false;
+        bool owner = true;
+
+        expect("&& before ||", (ready || locked && admin));
+        expect("parentheses override logical order", ((ready || locked) && owner));
+        expect("nested comparison group", (10 > 3 && 4 >= 4) || false);
+        expect("negated parenthesized expression", !(locked || admin));
+    }
+
+    static arithmeticPrecedence() {
+        println("-- arithmetic precedence --");
+
+        expectInt("multiply before plus", 2 + 3 * 4, 14);
+        expectInt("parentheses before multiply", (2 + 3) * 4, 20);
+        expectInt("modulo in arithmetic chain", 17 % 5 + 10, 12);
+    }
+
+    static conditionalExpressions() {
+        // The condition has type bool. Only the selected branch is evaluated.
+        expectInt("lazy conditional", true ? 7 : 1 / 0, 7);
+        expectInt("conditional precedence", 1 < 2 && 3 < 4 ? 5 + 6 : 0, 11);
+        expectInt("right associative", false ? 1 : true ? 2 : 3, 2);
+
+        float32 angle = 0.25;
+        float32 selected = angle > 0 ? angle : 0;
+        // A literal can also infer its type from the other branch when that branch has a known type.
+        inferred := angle < 0 ? 0 : angle;
+        expect("conditional float32 context", selected == inferred);
+    }
+
+    static compoundAssignments() {
+        println("-- compound assignments --");
+
+        int value = 10;
+        value += 5;
+        expectInt("plus assign", value, 15);
+
+        value -= 3;
+        expectInt("minus assign", value, 12);
+
+        value *= 2;
+        expectInt("multiply assign", value, 24);
+
+        value /= 6;
+        expectInt("divide assign", value, 4);
+
+        value %= 3;
+        expectInt("mod assign", value, 1);
+
+        // A literal infers its type from the other numeric operand, even in a comparison.
+        float32 x = 0.5;
+        expect("float32 comparison context", x > 0 && 0 < x && x < 1);
+        expect("float32 arithmetic context", x * 2 == 1 && 2 * x == 1);
+        float64 y = 0.5;
+        expect("float64 comparison context", y > 0 && 0 < y && y < 1);
+
+        // Remainder also works for floating-point types. The result has the sign of the dividend.
+        float32 angle = -7.5;
+        angle %= 2;
+        expect("float32 mod assign", angle == -1.5);
+        float64 phase = 7.5;
+        phase %= -2;
+        expect("float64 mod assign", phase == 1.5);
+
+        // Floating-point division by zero yields Infinity or NaN. Integer division by zero is an error.
+        float64 zero = 0;
+        float64 infinity = 1 / zero;
+        float64 nan = zero % zero;
+        expect("float division infinity", infinity > 0 && infinity == infinity / 2);
+        expect("float remainder NaN", nan != nan);
+
+        int flags = 0b0011;
+        flags |= 0b0100;
+        expectInt("bitwise or assign", flags, 0b0111);
+
+        flags &= 0b0110;
+        expectInt("bitwise and assign", flags, 0b0110);
+
+        flags ^= 0b0010;
+        expectInt("bitwise xor assign", flags, 0b0100);
+
+        flags &^= 0b0100;
+        expectInt("bit clear assign", flags, 0b0000);
+
+        int shifted = 1;
+        shifted <<= 3;
+        expectInt("left shift assign", shifted, 8);
+
+        shifted >>= 2;
+        expectInt("right shift assign", shifted, 2);
+    }
+
+    static bitwiseOperators() {
+        println("-- bitwise operators --");
+
+        expectInt("bitwise and", 0b1100 & 0b1010, 0b1000);
+        expectInt("bitwise or", 0b1100 | 0b1010, 0b1110);
+        expectInt("bitwise xor", 0b1100 ^ 0b1010, 0b0110);
+        expectInt("bit clear", 0b1111 &^ 0b0101, 0b1010);
+        expectInt("left shift", 1 << 4, 16);
+        expectInt("right shift", 16 >> 2, 4);
+        expectInt("bitwise precedence multiply-level", 1 + 2 << 3, 17);
+        expectInt("bitwise precedence add-level", 0b0011 | 0b0100 & 0b0110, 0b0111);
+        expectInt("unary bitwise complement", ^0b0011, -4);
+    }
+
+    static expect(string label, bool actual) {
+        if actual {
+            println(label, "ok");
+        } else {
+            println(label, "FAIL");
+        }
+    }
+
+    static expectInt(string label, int actual, expected) {
+        if actual == expected {
+            println(label, "ok:", actual);
+        } else {
+            println(label, "FAIL:", actual, "expected:", expected);
+        }
+    }
+}

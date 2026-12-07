@@ -1,0 +1,12 @@
+package lang3.nested_classes;
+
+import lang3.nested_classes.NestedClassShowcase.Item;
+import lang3.nested_classes.NestedClassShowcase.Readable;
+
+// Importing a nested type shortens its name without creating an enclosing instance.
+class NestedImportShowcase {
+    public static demo() {
+        Readable value = new Item(12);
+        println("imported nested:", value.read());
+    }
+}

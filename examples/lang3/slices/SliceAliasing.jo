@@ -1,0 +1,26 @@
+package lang3.slices;
+
+class SliceAliasing {
+    static demo() {
+        println("=== Slice aliasing ===");
+
+        nums := []int{10, 20, 30, 40, 50};
+        alias := nums;
+        part := nums[1:4];
+
+        println("part length =", part.length);
+        println("part first before write =", part[0]);
+
+        part[0] = 200;
+        println("nums[1] after part write =", nums[1]);
+        println("alias[1] after part write =", alias[1]);
+
+        alias[2] = 300;
+        println("part[1] after alias write =", part[1]);
+
+        owned := part.clone();
+        owned[0] = 900;
+        println("part[0] after owned write =", part[0]);
+        println("owned[0] =", owned[0]);
+    }
+}

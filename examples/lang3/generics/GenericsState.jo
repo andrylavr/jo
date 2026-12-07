@@ -1,0 +1,33 @@
+package lang3.generics;
+
+import lang3.interfaces.Damageable;
+import lang3.interfaces.Robot;
+
+class GenericsState {
+    final int poolLimit = 4;
+    final string sampleTag = "generics-demo";
+
+    GenericBox<Damageable> sharedTargetBox = null;
+    int runCounter = 0;
+
+    ensureTarget() {
+        if this.sharedTargetBox == null {
+            this.sharedTargetBox = new GenericBox<Damageable>(new Robot("Default"));
+        }
+    }
+
+    assignTarget(Damageable target) {
+        this.sharedTargetBox = new GenericBox<Damageable>(target);
+    }
+
+    tickRun() {
+        this.runCounter++;
+    }
+
+    printStats() {
+        println("generics runs:", this.runCounter, "/", this.poolLimit, "tag:", this.sampleTag);
+        if this.sharedTargetBox != null {
+            println("shared target label:", this.sharedTargetBox.get().label());
+        }
+    }
+}

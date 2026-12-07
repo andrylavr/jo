@@ -1,0 +1,8 @@
+package lang3.entrypoints;
+
+class ThrowMain {
+    static main() {
+        println("throw main starts");
+        throw new Error("boom");
+    }
+}

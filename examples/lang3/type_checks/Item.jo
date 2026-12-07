@@ -1,0 +1,5 @@
+package lang3.type_checks;
+
+interface Item {
+    string label();
+}

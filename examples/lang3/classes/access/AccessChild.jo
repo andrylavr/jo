@@ -1,0 +1,25 @@
+package lang3.classes.access;
+
+class AccessChild extends AccessExample {
+    AccessChild(int defaultScore) {
+        super(defaultScore);
+    }
+
+    updateFromChild() {
+        // A subclass can write to a protected field of its base class.
+        this.protectedScore += 10;
+
+        // A subclass can call protected methods of its base class.
+        boostProtectedScore(5);
+        trimProtectedScore(3);
+
+        // A public field is readable and writable from anywhere.
+        this.publicScore += 10;
+
+        // A field with no modifier is publicly readable, and only its declaring class can write it.
+        // this.defaultScore += 10;
+
+        // A private field is inaccessible even to subclasses.
+        // this.privateScore += 10;
+    }
+}

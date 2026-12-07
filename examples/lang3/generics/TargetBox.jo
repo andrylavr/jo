@@ -1,0 +1,16 @@
+package lang3.generics;
+
+import lang3.interfaces.Damageable;
+
+// TargetBox accepts only types that implement Damageable. GenericBox has no such constraint.
+class TargetBox<T extends Damageable> {
+    private T value;
+
+    TargetBox(T value) {
+        this.value = value;
+    }
+
+    string label() {
+        return value.label();
+    }
+}

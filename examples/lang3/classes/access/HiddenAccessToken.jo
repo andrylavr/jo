@@ -1,0 +1,13 @@
+package lang3.classes.access;
+
+private class HiddenAccessToken {
+    private string label;
+
+    HiddenAccessToken(string label) {
+        this.label = label;
+    }
+
+    string describe() {
+        return this.label;
+    }
+}

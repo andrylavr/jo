@@ -1,0 +1,55 @@
+package lang3.object_literals;
+
+class ObjectLiteralShowcase {
+    static demo() {
+        println("=== Object literals ===");
+
+        WindowOptions compact = WindowOptions {
+            title: "Compact",
+            width: 480,
+            height: 320,
+        };
+        println("compact:", compact.describe());
+
+        WindowOptions themed = WindowOptions {
+            title: "Themed",
+            width: 1280,
+            height: 720,
+            fullscreen: true,
+            theme: ThemeOptions {
+                name: "dark",
+                accentColor: 0xffcc00,
+            },
+        };
+        println("themed:", themed.describe());
+        println("theme:", themed.theme.describe());
+
+        // Omitted public fields take their initializer value or their type's default value.
+        ThemeOptions defaultTheme = ThemeOptions {};
+        println("default theme:", defaultTheme.describe());
+
+        // Field order in a literal is irrelevant.
+        WindowOptions reordered = WindowOptions {
+            height: 900,
+            title: "Reordered",
+            width: 1440,
+        };
+        println("reordered:", reordered.describe());
+
+        // An object literal can set only public fields.
+        // A field with no modifier is publicly readable,
+        // and setting it through T { ... } would count as an external write.
+        // WindowOptions brokenDefault = WindowOptions {
+        //     internalName: "external",
+        // };
+
+        // External code also cannot specify private or protected fields.
+        // WindowOptions broken = WindowOptions {
+        //     revision: 5,
+        // };
+
+        // An object literal creates an object from its fields and skips the constructor.
+        // As a result, revision keeps the value from its field initializer instead of becoming 99.
+        println("constructor skipped:", compact.describe());
+    }
+}

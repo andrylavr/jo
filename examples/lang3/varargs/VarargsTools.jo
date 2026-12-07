@@ -1,0 +1,15 @@
+package lang3.varargs;
+
+class VarargsTools {
+    static string bracket(string... values) {
+        if values.empty {
+            return "[]";
+        }
+
+        result := "[" + values.first;
+        for int i = 1; i < values.length; i++ {
+            result = result + ", " + values[i];
+        }
+        return result + "]";
+    }
+}

@@ -1,0 +1,29 @@
+package lang3.basics;
+
+class ZeroValues {
+    static demo() {
+        println("=== Zero values ===");
+
+        state := new ZeroValueState();
+
+        println("bool zero:", state.enabled);
+        println("int zero:", state.signedInt);
+        println("int8 zero:", state.signedInt8);
+        println("int16 zero:", state.signedInt16);
+        println("int32 zero:", state.signedInt32);
+        println("int64 zero:", state.signedInt64);
+        println("uint zero:", state.flags);
+        println("uint8 zero:", state.unsignedInt8);
+        println("byte zero:", state.rawByte);
+        println("uint16 zero:", state.unsignedInt16);
+        println("uint32 zero:", state.unsignedInt32);
+        println("uint64 zero:", state.unsignedInt64);
+        println("float32 zero:", state.scale);
+        println("float64 zero:", state.ratio);
+        println("rune zero:", state.marker);
+        println("string zero:", state.title);
+        println("object zero:", state.parent);
+        println("slice zero:", state.points);
+        println("slice zero length:", state.points.length);
+    }
+}

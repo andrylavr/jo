@@ -1,0 +1,42 @@
+package lang3.slices;
+
+class NestedSlices {
+    static demo() {
+        println("=== Nested slices ===");
+
+        grid := [][]int{
+            []int{1, 2, 3},
+            []int{4, 5, 6},
+            []int{7, 8, 9},
+        };
+
+        println("rows =", grid.length);
+        println("first row length =", grid[0].length);
+        println("center =", grid[1][1]);
+
+        grid[1][1] = 50;
+        println("center after write =", grid[1][1]);
+
+        grid.push([]int{10, 11, 12});
+        println("rows after push =", grid.length);
+
+        total := sumGrid(grid);
+        println("grid total =", total);
+
+        for rowIndex, row : grid {
+            println("row", rowIndex, "length =", row.length);
+        }
+    }
+
+    static int sumGrid([][]int grid) {
+        total := 0;
+
+        for row : grid {
+            for value : row {
+                total += value;
+            }
+        }
+
+        return total;
+    }
+}

@@ -1,0 +1,32 @@
+package lang3.interfaces;
+
+class Robot implements Damageable {
+    string model;
+    private int armor = 5;
+    private int hitPoints = 80;
+
+    Robot(string model) {
+        // Use this when a parameter has the same name as a field.
+        this.model = model;
+    }
+
+    string label() {
+        // Without a name conflict, the field can be read without this.
+        return model + " [robot]";
+    }
+
+    takeDamage(int value) {
+        impact := value - this.armor;
+        if impact < 0 {
+            impact = 0;
+        }
+        this.hitPoints -= impact;
+        if this.hitPoints < 0 {
+            this.hitPoints = 0;
+        }
+    }
+
+    int health() {
+        return hitPoints;
+    }
+}

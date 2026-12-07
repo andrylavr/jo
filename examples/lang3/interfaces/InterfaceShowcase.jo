@@ -1,0 +1,47 @@
+package lang3.interfaces;
+
+class InterfaceShowcase {
+    static demo() {
+        println("=== Interface dispatch ===");
+
+        state := new InterfaceState();
+        state.tickRun();
+        state.ensureStandbyTarget();
+        state.printStats();
+
+        squad := []Damageable{
+            new Robot("Vega"),
+            new TrainingDummy(),
+            new GuardRobot("Gatekeeper"),
+            new Robot("Nova")
+        };
+
+        for target : squad {
+            describe(target);
+            strike(target, 30);
+        }
+
+        println("=== Passing interfaces as params ===");
+        spar(new TrainingDummy(), 12);
+        spar(new Robot("Atlas"), 18);
+        spar(new GuardRobot("Sentinel"), 24);
+
+        state.loadStandby(new Robot("Spare"));
+        state.printStats();
+    }
+
+    static describe(Damageable target) {
+        println(target.label(), "hp=", target.health());
+    }
+
+    static strike(Damageable target, int damage) {
+        println("hit for", damage);
+        target.takeDamage(damage);
+        println("after hit hp=", target.health());
+    }
+
+    static spar(Damageable target, int volley) {
+        println("sparring with", target.label());
+        strike(target, volley);
+    }
+}

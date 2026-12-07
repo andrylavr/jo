@@ -1,0 +1,21 @@
+package lang3.interfaces;
+
+class TrainingDummy implements Damageable {
+    private int hitPoints = 40;
+
+    string label() {
+        return "wooden dummy";
+    }
+
+    takeDamage(int value) {
+        this.hitPoints -= value;
+        if this.hitPoints < 0 {
+            this.hitPoints = 0;
+        }
+    }
+
+    int health() {
+        // Accessing a field of the current class does not require this.
+        return hitPoints;
+    }
+}

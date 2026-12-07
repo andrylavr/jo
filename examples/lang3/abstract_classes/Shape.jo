@@ -1,0 +1,18 @@
+package lang3.abstract_classes;
+
+// An abstract class defines state and a contract for concrete subclasses.
+abstract class Shape {
+    string name;
+
+    Shape(string name) {
+        this.name = name;
+    }
+
+    // An abstract method declares a contract without a body.
+    abstract float64 area();
+
+    // A regular method uses the implementation provided by the concrete subclass.
+    describe() {
+        println(name, "area:", area());
+    }
+}

@@ -1,0 +1,19 @@
+package lang3.null_safety;
+
+class Profile {
+    string displayName;
+    string email;
+
+    Profile(string displayName, string email) {
+        this.displayName = displayName;
+        this.email = email;
+    }
+
+    string label() {
+        return displayName + " <" + email + ">";
+    }
+
+    printLabel() {
+        println("profile label:", label());
+    }
+}

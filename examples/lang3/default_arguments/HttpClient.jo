@@ -1,0 +1,11 @@
+package lang3.default_arguments;
+
+class HttpClient {
+    request(string url, string method = "GET", int timeoutMs = 3000, Headers headers = Headers.empty()) {
+        println("request:", method, url, "timeout=", timeoutMs, "headers=", headers.describe());
+    }
+
+    retry(string url, int attempts = 3, int delayMs = 250) {
+        println("retry:", url, "attempts=", attempts, "delay=", delayMs);
+    }
+}

@@ -1,0 +1,19 @@
+package lang3.type_checks;
+
+class WeaponItem implements Item {
+    string name;
+    int damage;
+
+    WeaponItem(string name, int damage) {
+        this.name = name;
+        this.damage = damage;
+    }
+
+    string label() {
+        return name + " damage=" + damage;
+    }
+
+    int totalDamage(int bonus) {
+        return damage + bonus;
+    }
+}

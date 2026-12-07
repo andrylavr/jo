@@ -1,0 +1,159 @@
+package lang3.anonymous_classes;
+
+// An anonymous class defines a separate object with its own fields, methods, and this.
+class AnonymousClassShowcase {
+    interface Operation {
+        int apply(int value);
+    }
+
+    interface NamedOperation extends Operation {
+        string label();
+    }
+
+    class Base {
+        int initial;
+
+        Base(int initial) {
+            this.initial = initial;
+        }
+
+        public int compute() {
+            return initial;
+        }
+    }
+
+    int total;
+
+    static <T> T identity(T value) {
+        return value;
+    }
+
+    static Operation create(int base) {
+        // The captured argument survives after the method returns.
+        return new Operation() {
+            int calls;
+
+            public int apply(int value) {
+                this.calls += 1;
+                return base + value + calls;
+            }
+        };
+    }
+
+    Operation createWithOwner() {
+        // Here this refers to the anonymous object. The qualifier selects the enclosing instance.
+        return new Operation() {
+            int calls;
+
+            public int apply(int value) {
+                this.calls += 1;
+                AnonymousClassShowcase.this.total += value;
+                return calls;
+            }
+        };
+    }
+
+    Operation createNested() {
+        return new Operation() {
+            public int apply(int value) {
+                Operation nested = new Operation() {
+                    public int apply(int amount) {
+                        // Access through two enclosing anonymous class scopes.
+                        AnonymousClassShowcase.this.total += amount;
+                        return AnonymousClassShowcase.this.total;
+                    }
+                };
+                return nested.apply(value);
+            }
+        };
+    }
+
+    Operation createLambda() {
+        return new Operation() {
+            public int apply(int value) {
+                Operation callback = amount -> {
+                    // The lambda retains the chain of enclosing instances.
+                    AnonymousClassShowcase.this.total += amount;
+                    return AnonymousClassShowcase.this.total;
+                };
+                return callback.apply(value);
+            }
+        };
+    }
+
+    public static demo() {
+        println("=== Anonymous interface ===");
+        first := create(10);
+        second := create(20);
+        println(first.apply(2), first.apply(2), second.apply(2));
+        println(first instanceof Operation, first == second);
+        Operation alias = first;
+        println(alias == first);
+
+        println("=== Multiple methods ===");
+        NamedOperation named = new NamedOperation() {
+            public int apply(int value) {
+                return value * 2;
+            }
+
+            public string label() {
+                return "double";
+            }
+        };
+        println(named.label(), named.apply(5));
+
+        println("=== Base constructor and super ===");
+        bonus := 7;
+        Base derived = new Base(3) {
+            int extra = bonus;
+
+            public int compute() {
+                return super.compute() + extra;
+            }
+        };
+        println(derived.compute(), derived instanceof Base);
+
+        println("=== Own members and lambda this ===");
+        object := new Operation() {
+            int total;
+
+            public int apply(int value) {
+                this.total += value;
+                return this.total;
+            }
+
+            public Operation callback() {
+                // The lambda retains this from the enclosing anonymous class.
+                return value -> this.apply(value);
+            }
+        };
+        callback := object.callback();
+        println(callback.apply(3), object.apply(2));
+
+        // The generic call preserves the concrete anonymous type and its new methods.
+        extra := identity(new Operation() {
+            public int apply(int value) {
+                return value;
+            }
+
+            public int extra() {
+                return 42;
+            }
+        });
+        println(extra.extra(), identity(extra.extra()));
+
+        println("=== Qualified outer this ===");
+        owner := new AnonymousClassShowcase();
+        operation := owner.createWithOwner();
+        println(operation.apply(4), operation.apply(5), owner.total);
+        nested := owner.createNested();
+        callbackWithOwner := owner.createLambda();
+        println(nested.apply(2), callbackWithOwner.apply(3), owner.total);
+
+        // Captured local variables cannot be reassigned.
+        // bonus = 10;
+        // Native classes and enums cannot have anonymous subclasses.
+        // Named nested declarations in anonymous class bodies are currently unsupported.
+        // An anonymous class cannot declare a constructor. Its arguments are forwarded to Base.
+    }
+}

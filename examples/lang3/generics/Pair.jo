@@ -1,0 +1,23 @@
+package lang3.generics;
+
+class Pair<L, R> {
+    private L first;
+    private R second;
+
+    Pair(L left, R right) {
+        this.first = left;
+        this.second = right;
+    }
+
+    L left() {
+        return this.first;
+    }
+
+    R right() {
+        return this.second;
+    }
+
+    string describe() {
+        return "[" + this.first + ", " + this.second + "]";
+    }
+}

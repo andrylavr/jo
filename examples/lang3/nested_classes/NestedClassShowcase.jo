@@ -1,0 +1,85 @@
+package lang3.nested_classes;
+
+// Named nested types are standalone and capture no enclosing instance.
+class NestedClassShowcase {
+    interface Readable {
+        int read();
+    }
+
+    class Item implements Readable {
+        int value;
+
+        Item(int value) {
+            this.value = value;
+        }
+
+        public int read() {
+            return value;
+        }
+
+        class Label {
+            public string text = "nested";
+        }
+    }
+
+    class Box<T> {
+        public T value;
+    }
+
+    enum class State {
+        Idle, Running
+    }
+
+    class First {
+        class Value {
+            public int number = 1;
+        }
+    }
+
+    class Second {
+        class Value {
+            public int number = 2;
+        }
+    }
+
+    int number;
+
+    class WithOwner {
+        NestedClassShowcase owner;
+
+        WithOwner(NestedClassShowcase owner) {
+            this.owner = owner;
+        }
+
+        public int read() {
+            return owner.number;
+        }
+    }
+
+    public static demo() {
+        println("=== Nested names and interfaces ===");
+        item := new Item(7);
+        Readable readable = item;
+        qualified := new NestedClassShowcase.Item(9);
+        println(readable.read(), qualified.read(), item instanceof Readable);
+        label := new Item.Label();
+        println(label.text);
+
+        println("=== Independent nested types ===");
+        first := new First.Value();
+        second := new Second.Value();
+        println(first.number, second.number);
+        box := new Box<string>();
+        box.value = "jo";
+        println(box.value, State.Running.name);
+
+        println("=== Explicit owner ===");
+        owner := new NestedClassShowcase();
+        owner.number = 42;
+        linked := new WithOwner(owner);
+        println(linked.read());
+        // Named nested types are static, so owner.new Item() is unsupported.
+        // NestedClassShowcase.this is unavailable inside Item. Pass an owner explicitly.
+        // A nested type does not capture the enclosing type's generic parameters.
+    }
+}

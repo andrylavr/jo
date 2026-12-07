@@ -1,0 +1,190 @@
+package lang3.lambdas;
+
+// A lambda takes its type from the expected single-method interface.
+class LambdaShowcase {
+    interface Unary {
+        int apply(int value);
+    }
+
+    interface Binary {
+        int apply(int left, right);
+    }
+
+    interface Action {
+        run();
+    }
+
+    interface Many {
+        int count(int... values);
+    }
+
+    interface Factory {
+        Unary create(int base);
+    }
+
+    interface Selector<T> {
+        T select(T value);
+    }
+
+    interface Inherited extends Unary {}
+
+    class Counter {
+        public int value;
+    }
+
+    int offset = 10;
+    public Unary operation = value -> this.offset + value;
+    static int shared;
+
+    static int evaluate(Unary operation, int value) {
+        return operation.apply(value);
+    }
+
+    static string describe(Unary operation) {
+        return "integer";
+    }
+
+    static string describe(Selector<string> operation) {
+        return "string";
+    }
+
+    static <T> T transform(Selector<T> selector, T value) {
+        return selector.select(value);
+    }
+
+    static int evaluateDefault(int base, Unary operation = value -> base + value) {
+        return operation.apply(2);
+    }
+
+    static Unary createAdder(int base) {
+        // base remains in the captured environment after createAdder returns.
+        return value -> base + value;
+    }
+
+    Action createAction(Counter counter) {
+        // this and LambdaShowcase.this refer to the same lexical instance.
+        return () -> {
+            LambdaShowcase.this.offset += 1;
+            counter.value += this.offset;
+        };
+    }
+
+    public static demo() {
+        println("=== Lambda forms ===");
+        Unary square = value -> value * value;
+        Unary increment = (int value) -> value + 1;
+        Binary sum = (left, right) -> left + right;
+        Binary typedSum = (int left, right) -> left + right;
+        Binary fullyTyped = (int left, int right) -> left + right;
+        println(square.apply(4), increment.apply(4));
+        println(sum.apply(2, 3), typedSum.apply(2, 3), fullyTyped.apply(2, 3));
+        println(evaluate(value -> value * 2, 6));
+        println(evaluateDefault(5));
+        Many count = values -> values.length;
+        println(count.count(1, 2, 3));
+
+        Unary absolute = value -> {
+            if value < 0 {
+                return -value;
+            }
+            return value;
+        };
+        println(absolute.apply(-7));
+        Action log = () -> println("action");
+        log.run();
+        Action empty = () -> {};
+        empty.run();
+
+        println("=== Captures and lifetime ===");
+        addTwo := createAdder(2);
+        addNine := createAdder(9);
+        println(addTwo.apply(5), addNine.apply(5));
+        counter := new Counter();
+        Action bump = () -> {
+            counter.value += 1;
+        };
+        bump.run();
+        bump.run();
+        println(counter.value);
+        values := []int{1};
+        Action edit = () -> {
+            values[0] += 2;
+        };
+        edit.run();
+        println(values[0]);
+        // The captured object can be mutated. The counter and base bindings cannot be reassigned.
+        // counter = new Counter();
+        // Unary invalid = value -> { base += 1; return value; };
+
+        println("=== Lexical this ===");
+        owner := new LambdaShowcase();
+        action := owner.createAction(counter);
+        action.run();
+        action.run();
+        println(owner.offset, counter.value, owner.operation.apply(1));
+
+        println("=== Targets and composition ===");
+        Selector<string> decorate = value -> "[" + value + "]";
+        Inherited triple = value -> value * 3;
+        Factory factory = base -> value -> base + value;
+        nested := factory.create(20);
+        println(decorate.select("jo"), triple.apply(3), nested.apply(2));
+        []Unary operations = []Unary{value -> value + 1, value -> value * 2};
+        for operation : operations {
+            println(operation.apply(3));
+        }
+        Unary selected = true ? value -> value + 4 : value -> value - 4;
+        println(selected.apply(6));
+        selected = value -> value * 5;
+        println(selected.apply(6));
+        println(describe((int value) -> value + 1));
+        println(describe((string value) -> value + "!"));
+        explicit := Unary(value -> value + 2);
+        println(explicit.apply(3), transform(value -> value + "!", "jo"));
+        // T is inferred from the second argument before the branches containing lambdas are checked.
+        println(transform(true ? value -> value + 1 : value -> value + 2, 3));
+        println(transform(match 2 {
+            case 1 -> value -> value + 1;
+            default -> value -> value + 2;
+        }, 3));
+        Binary ignore = (_, _) -> 42;
+        println(ignore.apply(1, 2));
+        // describe(value -> value) is ambiguous because the return type cannot select an overload.
+        Unary alias = selected;
+        println(alias == selected);
+        Unary missing = null;
+        println(missing == null);
+
+        println("=== Iteration snapshots ===");
+        callbacks := []Unary{};
+        numbers := []int{2, 4, 6};
+        for number : numbers {
+            Unary captured = value -> number + value;
+            callbacks = append(callbacks, captured);
+        }
+        for callback : callbacks {
+            println(callback.apply(1));
+        }
+
+        println("=== Exceptions and shared state ===");
+        Action update = () -> {
+            LambdaShowcase.shared += 1;
+        };
+        update.run();
+        println(shared);
+        Action fail = () -> {
+            throw new Error("lambda failure");
+        };
+        try {
+            fail.run();
+        } catch Error error {
+            println(error.message);
+        }
+
+        // Without a target interface, the lambda's type cannot be inferred:
+        // invalid := value -> value + 1;
+        // this is unavailable in a lambda inside a static method.
+        // Action invalidThis = () -> println(this.offset);
+        // Invoke the named interface method apply(1). The syntax lambda(1) is unsupported.
+    }
+}

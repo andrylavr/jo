@@ -1,0 +1,18 @@
+package lang3.varargs;
+
+class MessageBatch {
+    string title;
+    []string messages;
+
+    MessageBatch(string title, string... messages) {
+        this.title = title;
+        this.messages = messages;
+    }
+
+    print() {
+        println("batch:", title, "count:", messages.length);
+        for message : messages {
+            println(" -", message);
+        }
+    }
+}

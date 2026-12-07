@@ -1,0 +1,16 @@
+package lang3.abstract_classes;
+
+class Rectangle extends Shape {
+    private float64 width;
+    private float64 height;
+
+    Rectangle(string name, float64 width, height) {
+        super(name);
+        this.width = width;
+        this.height = height;
+    }
+
+    float64 area() {
+        return width * height;
+    }
+}

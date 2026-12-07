@@ -1,0 +1,13 @@
+package lang3.annotations;
+
+import js.annotations.Module;
+
+@Module("three")
+native class Material {
+    class Options {
+        public int color;
+        public bool wireframe;
+    }
+
+    Material(Options options);
+}

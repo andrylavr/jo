@@ -1,0 +1,19 @@
+package lang3.enums;
+
+public enum class ElementType {
+    Fire = "fire",
+    Ice = "ice",
+    Arcane = "arcane"
+
+    string label() {
+        switch this {
+            case Fire:
+                return "Fire";
+            case Ice:
+                return "Ice";
+            case Arcane:
+                return "Arcane";
+        }
+        return "Unknown";
+    }
+}

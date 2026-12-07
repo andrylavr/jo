@@ -1,0 +1,39 @@
+package lang3.classes.properties;
+
+class PropertyRules {
+    static demo() {
+        println("=== Properties ===");
+
+        account := new PropertyAccount("mira");
+
+        // Reading a property uses field access syntax and invokes its getter.
+        println("display name =", account.displayName);
+        println("updates =", account.updates);
+
+        // Writing a property uses field assignment syntax and invokes its setter.
+        account.displayName = "nova";
+        println("display name after set =", account.displayName);
+        println("updates after set =", account.updates);
+
+        account.score = 42;
+        println("score =", account.score, "active =", account.active);
+
+        // The setter can validate the value.
+        account.score = -10;
+        println("score after negative set =", account.score);
+
+        // active declares only get bool active(), so external code cannot write to it.
+        // account.active = true;
+
+        account.resetScore();
+        println("score after reset =", account.score, "active =", account.active);
+
+        println("status before activate =", account.status);
+        account.activate();
+        println("status after activate =", account.status);
+
+        // status declares private set status(string value). External code can read it,
+        // and only the declaring class can change the state through its methods.
+        // account.status = "blocked";
+    }
+}

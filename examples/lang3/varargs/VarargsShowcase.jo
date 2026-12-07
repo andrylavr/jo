@@ -1,0 +1,45 @@
+package lang3.varargs;
+
+class VarargsShowcase {
+    static demo() {
+        println("=== Varargs ===");
+
+        printer := new VarargsPrinter();
+
+        // A caller can omit the varargs argument entirely.
+        printer.log(LogLevel.Info);
+
+        // A caller can pass one or more values of the same type.
+        printer.log(LogLevel.Warn, "low ammo");
+        printer.log(LogLevel.Error, "disk full", "retry failed");
+
+        println("static varargs:", VarargsTools.bracket("red", "green", "blue"));
+
+        // Regular parameters precede varargs, which must come last.
+        path := printer.join("/", "usr", "local", "bin");
+        println("joined path:", path);
+
+        println("sum empty:", printer.sum());
+        println("sum values:", printer.sum(10, 20, 30));
+
+        // The varargs type parameter is usually inferred from the supplied values.
+        printer.printAll("tags", "alpha", "beta", "stable");
+        printer.printAll("ids", 7, 8, 9);
+
+        // Interfaces can also declare varargs methods.
+        CommandSink sink = new ConsoleCommandSink();
+        sink.submit("spawn", "enemy", "north");
+        sink.submit("stop");
+
+        tags := []string{"from", "slice", "spread"};
+        printer.forward(LogLevel.Info, tags);
+
+        batch := new MessageBatch("startup", "load config", "open socket", "ready");
+        batch.print();
+
+        fromSlice := []string{"recover", "flush metrics"};
+        // Constructors can also accept varargs.
+        retryBatch := new MessageBatch("shutdown", fromSlice...);
+        retryBatch.print();
+    }
+}

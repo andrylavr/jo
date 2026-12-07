@@ -1,0 +1,12 @@
+package lang3.entrypoints;
+
+class MainWithArgs {
+    static main([]string args) {
+        println("main(args) works too");
+        println("args length:", args.length);
+
+        for arg : args {
+            println("arg:", arg);
+        }
+    }
+}
